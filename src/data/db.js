@@ -119,6 +119,25 @@ export async function bacaDetail(id) {
   return { tiket, riwayat, kategori, foto, galat, antre: keadaanKirim(outbox).antre.has(id) }
 }
 
+export async function bacaRekap() {
+  const [daftar, riwayat, kategori] = await Promise.all([
+    bacaDaftar(),
+    db.getAll('status_history'),
+    bacaKategori(),
+  ])
+  return { ...daftar, riwayat, kategori }
+}
+
+const TABEL_BACKUP = ['tickets', 'categories', 'status_history', 'attachments', 'outbox']
+
+// Satu transaksi, supaya sync yang sedang jalan tidak membuat isi antar tabel berbeda waktu.
+export async function bacaPotret() {
+  const tx = db.transaction(TABEL_BACKUP)
+  const isi = await Promise.all(TABEL_BACKUP.map((nama) => tx.objectStore(nama).getAll()))
+  await tx.done
+  return Object.fromEntries(TABEL_BACKUP.map((nama, i) => [nama, isi[i]]))
+}
+
 function antreanBertambah() {
   umumkan()
   pendengarAntrean.forEach((f) => f())

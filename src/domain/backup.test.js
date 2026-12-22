@@ -1,0 +1,49 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { berkasFoto, fotoAktif, namaBackup, susunData, tulisUkuran } from './backup.js'
+
+beforeAll(() => {
+  process.env.TZ = 'Asia/Makassar'
+})
+
+const waktu = new Date('2026-12-22T01:05:00.000Z')
+const potret = { tickets: [], categories: [], status_history: [], attachments: [], outbox: [{}, {}] }
+
+describe('susunData', () => {
+  const susun = (lain) =>
+    susunData({ potret, berkas: new Map([['f1', 'foto/T-0001/f1.jpg']]), tidakIkut: [], dataTerbaru: true, waktu, ...lain })
+
+  it('menandai lengkap hanya kalau data terbaru dan semua foto ikut', () => {
+    expect(susun().lengkap).toBe(true)
+    expect(susun({ dataTerbaru: false }).lengkap).toBe(false)
+    expect(susun({ tidakIkut: [{ id: 'f2', alasan: 'gagal_diunduh' }] }).lengkap).toBe(false)
+  })
+
+  it('memuat keempat tabel dan jumlah perubahan yang belum terkirim', () => {
+    const data = susun()
+    expect(Object.keys(data.tabel)).toEqual(['categories', 'tickets', 'status_history', 'attachments'])
+    expect(data.perubahan_belum_terkirim).toBe(2)
+    expect(data.berkas_foto).toEqual({ f1: 'foto/T-0001/f1.jpg' })
+  })
+})
+
+describe('nama file', () => {
+  it('menyebut backup yang belum lengkap', () => {
+    expect(namaBackup(waktu, true)).toBe('backup-tiket-2026-12-22-0905.zip')
+    expect(namaBackup(waktu, false)).toBe('backup-tiket-2026-12-22-0905-belum-lengkap.zip')
+  })
+
+  it('mengelompokkan foto per nomor tiket', () => {
+    const foto = { id: 'f1', ticket_id: 't1' }
+    expect(berkasFoto(foto, { seq: 7 })).toBe('foto/T-0007/f1.jpg')
+    expect(berkasFoto(foto, { seq: null })).toBe('foto/belum-sinkron-t1/f1.jpg')
+  })
+})
+
+it('foto yang sudah dihapus tidak dihitung', () => {
+  expect(fotoAktif([{ id: 'a', deleted_at: null }, { id: 'b', deleted_at: '2026-12-01' }])).toHaveLength(1)
+})
+
+it('ukuran ditulis dalam KB atau MB', () => {
+  expect(tulisUkuran(1500)).toBe('2 KB')
+  expect(tulisUkuran(3.44 * 1024 * 1024)).toBe('3,4 MB')
+})

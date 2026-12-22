@@ -7,6 +7,7 @@ import DetailTiket from '../screens/DetailTiket.jsx'
 import EditTiket from '../screens/EditTiket.jsx'
 import Login from '../screens/Login.jsx'
 import Pengaturan from '../screens/Pengaturan.jsx'
+import Rekap from '../screens/Rekap.jsx'
 import TiketBaru from '../screens/TiketBaru.jsx'
 import { PenyediaSesi, useSesi } from './sesi.jsx'
 
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/tiket/:id" element={<DetailTiket />} />
             <Route path="/tiket/:id/edit" element={<EditTiket />} />
             <Route path="/cari" element={<Cari />} />
+            <Route path="/rekap" element={<Rekap />} />
             <Route path="/pengaturan" element={<Pengaturan />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -54,6 +54,9 @@ export default function Menu() {
       </button>
       <div id="isi-menu" className="isi-menu" hidden={!buka}>
         <p>{pemilik?.email}</p>
+        <Link className="tombol" to="/rekap">
+          Rekap bulanan
+        </Link>
         <Link className="tombol" to="/pengaturan">
           Pengaturan
         </Link>

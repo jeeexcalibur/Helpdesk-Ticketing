@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Backup from '../components/Backup.jsx'
 import StatusSync from '../components/StatusSync.jsx'
 import { useJudul } from '../components/useJudul.js'
 import {
@@ -319,6 +320,7 @@ export default function Pengaturan() {
                 </p>
               </section>
             )}
+            <Backup />
           </div>
         )}
       </main>

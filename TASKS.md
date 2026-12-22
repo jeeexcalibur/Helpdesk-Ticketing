@@ -46,9 +46,10 @@ Cek: foto kamera jadi sekitar 300 KB tanpa data lokasi. Solusi lama ketemu lewat
 Cek: mode pesawat, buat tiket dengan foto, tutup app, buka lagi, nyalakan sinyal. Terkirim sekali, tidak dobel.
 
 ## Tahap 4: export dan backup
-- [ ] Rekap bulanan (`SPEC.md` bagian 8)
-- [ ] CSV
-- [ ] Backup ZIP
+- [x] Rekap bulanan (`SPEC.md` bagian 8)
+- [x] CSV
+- [x] Backup ZIP
+- [ ] **[PEMILIK]** Buka CSV di Excel, dan buka ZIP dari HP serta laptop
 
 Cek: test `rekap.js` dan `csv.js` lolos, CSV terbuka rapi di Excel, ZIP berisi data dan foto.
 

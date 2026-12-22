@@ -1,6 +1,6 @@
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { bacaOutbox, saatAntreanBertambah, umumkan } from './db.js'
-import { BUCKET_FOTO } from './foto.js'
+import { BUCKET_FOTO, kodeStorage } from './foto.js'
 import { supabase } from './supabase.js'
 
 const UKURAN_HALAMAN = 500
@@ -55,9 +55,6 @@ function periksa({ data, error, status }) {
   if (status === 401) throw new GalatSesi(error.message)
   throw new GalatDitolak(error.message)
 }
-
-// Storage sering menjawab HTTP 400 dan menaruh kode sebenarnya di statusCode.
-const kodeStorage = (error) => Number(error.statusCode) || error.status
 
 function periksaStorage({ data, error }) {
   if (!error) return data
@@ -240,9 +237,22 @@ async function tarik(db, pastikanJalan) {
 }
 
 let jalankanAktif = null
+let penungguTarikan = []
 
 export function cobaLagi() {
   jalankanAktif?.()
+}
+
+// Dijawab true setelah tarikan yang dimulai sesudah panggilan ini berhasil, tanpa menunggu unggahan foto.
+export function tarikTerbaru() {
+  return new Promise((jawab) => {
+    if (!jalankanAktif) {
+      jawab(false)
+      return
+    }
+    penungguTarikan.push(jawab)
+    jalankanAktif()
+  })
 }
 
 export function mulaiSync(db, saatSesiHabis) {
@@ -255,7 +265,11 @@ export function mulaiSync(db, saatSesiHabis) {
   }
 
   async function satuPutaran() {
+    const penunggu = penungguTarikan
+    penungguTarikan = []
+    const jawab = (berhasil) => penunggu.forEach((f) => f(berhasil))
     if (!navigator.onLine) {
+      jawab(false)
       aturKeadaan('offline')
       return
     }
@@ -266,6 +280,7 @@ export function mulaiSync(db, saatSesiHabis) {
         await pastikanSesi()
         await kirimData(db, pastikanJalan)
         await tarik(db, pastikanJalan)
+        jawab(true)
         await kirimFoto(db, pastikanJalan, () => ulang)
         return (await bacaOutbox()).filter((op) => op.galat).length
       })
@@ -279,6 +294,8 @@ export function mulaiSync(db, saatSesiHabis) {
       }
       if (!(galat instanceof GalatJaringan)) console.error(galat)
       aturKeadaan(navigator.onLine ? 'gagal' : 'offline')
+    } finally {
+      jawab(false)
     }
   }
 
@@ -307,6 +324,8 @@ export function mulaiSync(db, saatSesiHabis) {
 
   return () => {
     berhenti = true
+    penungguTarikan.forEach((jawab) => jawab(false))
+    penungguTarikan = []
     lepasAntrean()
     window.removeEventListener('online', jalankan)
     window.removeEventListener('offline', jalankan)

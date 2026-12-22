@@ -197,9 +197,11 @@ Batas bulan memakai waktu perangkat (WITA).
 - Median tanpa menunggu: durasi dikurangi total waktu berstatus `menunggu`
 - Masih terbuka: daftar tiket belum selesai saat rekap dibuka
 
+Rentang tanggal CSV terisi sesuai bulan yang dipilih dan bisa diubah. Isinya tiket yang masuk atau selesai di rentang itu, supaya kedua jumlah di rekap bisa dicocokkan.
+
 **CSV:** UTF-8 dengan BOM supaya rapi di Excel. Kolom: nomor, dibuat, selesai, judul, kategori, lokasi, pelapor, prioritas, status, catatan, solusi. Nilai yang diawali `=`, `+`, `-`, atau `@` diberi awalan `'` supaya tidak dijalankan sebagai rumus.
 
-**Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`. Pemulihan otomatis tidak termasuk v1.
+**Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`, satu subfolder per nomor tiket. App menarik data terbaru dulu, lalu mengunduh foto yang tidak ada di perangkat. Perubahan yang belum terkirim ikut masuk. Kalau tarikan gagal atau ada foto yang tidak ikut, backup tetap bisa disimpan, tapi layar, nama file, dan `data.json` menyebutnya belum lengkap. Pemulihan otomatis tidak termasuk v1.
 
 ## 9. PWA
 Manifest dengan nama, warna tema `#0B0D0F`, dan `display: standalone`. Ikon sementara: huruf "T" di atas warna aksen, ganti kalau pemilik punya desain. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.

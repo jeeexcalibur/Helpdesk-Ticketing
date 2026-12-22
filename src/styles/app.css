@@ -584,6 +584,53 @@ button.bingkai-foto:active {
   font-variant-numeric: tabular-nums;
 }
 
+.angka-rapi {
+  font-variant-numeric: tabular-nums;
+}
+
+.angka-rekap {
+  padding: 20px 24px 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border-radius: var(--radius-kartu);
+  background: var(--warna-header);
+  font-weight: 600;
+}
+
+.angka-rekap strong {
+  display: block;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.angka-selesai strong {
+  color: var(--warna-aksen);
+}
+
+.baris-tanggal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+
+.baris-tanggal input {
+  min-width: 0;
+}
+
+.isi-backup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daftar-alasan {
+  padding-left: 20px;
+  list-style: disc;
+}
+
 .daftar-kategori li {
   padding: 10px 0;
   display: flex;
