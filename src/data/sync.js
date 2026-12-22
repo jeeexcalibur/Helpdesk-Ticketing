@@ -1,5 +1,6 @@
 import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { bacaOutbox, saatAntreanBertambah, umumkan } from './db.js'
+import { BUCKET_FOTO } from './foto.js'
 import { supabase } from './supabase.js'
 
 const UKURAN_HALAMAN = 500
@@ -15,6 +16,17 @@ const KATEGORI_AWAL = [
   'Permintaan',
   'Lainnya',
 ]
+
+// Baris yang diubah tiap operasi. Selama masih antre, baris itu tidak ditimpa data server.
+const SASARAN = {
+  buat_tiket: { tabel: 'tickets', kunci: 'tiketId' },
+  ubah_tiket: { tabel: 'tickets', kunci: 'tiketId' },
+  catat_status: { tabel: 'tickets', kunci: 'tiketId' },
+  simpan_kategori: { tabel: 'categories', kunci: 'kategoriId' },
+  unggah_foto: { tabel: 'attachments', kunci: 'fotoId' },
+  hapus_foto: { tabel: 'attachments', kunci: 'fotoId' },
+}
+const operasiFoto = (op) => SASARAN[op.jenis]?.tabel === 'attachments'
 
 class GalatJaringan extends Error {}
 class GalatSesi extends Error {}
@@ -44,6 +56,16 @@ function periksa({ data, error, status }) {
   throw new GalatDitolak(error.message)
 }
 
+// Storage sering menjawab HTTP 400 dan menaruh kode sebenarnya di statusCode.
+const kodeStorage = (error) => Number(error.statusCode) || error.status
+
+function periksaStorage({ data, error }) {
+  if (!error) return data
+  const status = kodeStorage(error)
+  const tokenDitolak = status === 403 && /jwt|"exp"/i.test(error.message)
+  return periksa({ error, status: tokenDitolak ? 401 : status })
+}
+
 async function pastikanSesi() {
   const { data, error } = await supabase.auth.getSession()
   if (data.session) return
@@ -51,7 +73,38 @@ async function pastikanSesi() {
   throw new GalatSesi('Tidak ada sesi')
 }
 
-async function kirimOperasi({ jenis, tiketId, isi }) {
+async function unggahFoto(db, { fotoId, isi }) {
+  const tx = db.transaction(['attachments', 'foto_lokal'])
+  const [foto, file] = await Promise.all([
+    tx.objectStore('attachments').get(fotoId),
+    tx.objectStore('foto_lokal').get(fotoId),
+  ])
+  if (foto?.deleted_at) return
+  if (!file) throw new GalatDitolak('File foto tidak ada lagi di perangkat ini.')
+  // Upsert ke path yang sama, jadi kirim ulang setelah jawaban server hilang tidak membuat file kedua.
+  periksaStorage(await supabase.storage.from(BUCKET_FOTO).upload(isi.path, file, { upsert: true }))
+  periksa(await supabase.from('attachments').upsert(isi, { onConflict: 'id', ignoreDuplicates: true }))
+}
+
+async function hapusFotoServer({ fotoId, isi }) {
+  const hasil = await supabase.storage.from(BUCKET_FOTO).remove([isi.path])
+  if (!hasil.error || kodeStorage(hasil.error) !== 404) periksaStorage(hasil)
+  // Boleh tidak ada baris yang cocok: foto yang dihapus sebelum terkirim tidak pernah sampai ke server.
+  periksa(
+    await supabase.from('attachments').update({ deleted_at: isi.deleted_at }).eq('id', fotoId).select('id'),
+  )
+}
+
+async function simpanKategoriServer(isi) {
+  const jawaban = await supabase.from('categories').upsert(isi, { onConflict: 'id' })
+  if (jawaban.error?.code === '23505') {
+    throw new GalatDitolak('Nama ini sudah dipakai kategori lain di server. Ganti namanya.')
+  }
+  periksa(jawaban)
+}
+
+async function kirimOperasi(db, op) {
+  const { jenis, tiketId, isi } = op
   if (jenis === 'buat_tiket') {
     periksa(await supabase.from('tickets').upsert(isi, { onConflict: 'id', ignoreDuplicates: true }))
   } else if (jenis === 'catat_status') {
@@ -60,30 +113,71 @@ async function kirimOperasi({ jenis, tiketId, isi }) {
     const baris = periksa(await supabase.from('tickets').update(isi).eq('id', tiketId).select('id'))
     // Update tanpa baris yang cocok tetap dijawab sukses oleh server.
     if (baris.length === 0) throw new GalatDitolak('Tiket ini tidak ada di server.')
+  } else if (jenis === 'simpan_kategori') {
+    await simpanKategoriServer(isi)
+  } else if (jenis === 'unggah_foto') {
+    await unggahFoto(db, op)
+  } else if (jenis === 'hapus_foto') {
+    await hapusFotoServer(op)
   } else {
     throw new GalatDitolak(`Operasi tidak dikenal: ${jenis}`)
   }
 }
 
-async function kirim(db, pastikanJalan) {
-  const tertahan = new Set()
-  for (const op of await bacaOutbox()) {
-    // Operasi berikutnya untuk tiket yang ditolak bergantung pada yang ditolak itu.
-    if (tertahan.has(op.tiketId)) continue
-    pastikanJalan()
-    try {
-      await kirimOperasi(op)
-      pastikanJalan()
-      await db.delete('outbox', op.urut)
-    } catch (galat) {
-      if (!(galat instanceof GalatDitolak)) throw galat
-      pastikanJalan()
-      tertahan.add(op.tiketId)
-      await db.put('outbox', { ...op, galat: galat.message })
-      umumkan()
+async function catatHasil(db, op, galat = null) {
+  const tx = db.transaction(['outbox', 'foto_lokal'], 'readwrite')
+  const outbox = tx.objectStore('outbox')
+  const kini = await outbox.get(op.urut)
+  // Isi antrean kategori bisa diganti selagi versi lamanya dikirim, versi baru itu harus tetap antre.
+  if (kini && JSON.stringify(kini.isi) === JSON.stringify(op.isi)) {
+    if (galat) {
+      outbox.put({ ...op, galat })
+    } else {
+      outbox.delete(op.urut)
+      if (op.jenis === 'unggah_foto') tx.objectStore('foto_lokal').delete(op.fotoId)
     }
   }
-  return tertahan.size
+  await tx.done
+}
+
+async function kirimSatu(db, op, pastikanJalan) {
+  pastikanJalan()
+  try {
+    await kirimOperasi(db, op)
+  } catch (galat) {
+    if (!(galat instanceof GalatDitolak)) throw galat
+    pastikanJalan()
+    await catatHasil(db, op, galat.message)
+    umumkan()
+    return false
+  }
+  pastikanJalan()
+  await catatHasil(db, op)
+  return true
+}
+
+async function kirimData(db, pastikanJalan) {
+  const tertahan = new Set()
+  for (const op of await bacaOutbox()) {
+    if (operasiFoto(op)) continue
+    // Operasi berikutnya untuk baris yang ditolak bergantung pada yang ditolak itu.
+    const kunci = op[SASARAN[op.jenis]?.kunci]
+    if (tertahan.has(kunci)) continue
+    if (!(await kirimSatu(db, op, pastikanJalan))) tertahan.add(kunci)
+  }
+}
+
+// Foto dikirim paling akhir supaya unggahan yang lambat tidak menahan perubahan tiket.
+async function kirimFoto(db, pastikanJalan, adaYangBaru) {
+  const tertahan = new Set()
+  for (const op of (await bacaOutbox()).filter(operasiFoto)) {
+    if (adaYangBaru()) return
+    if (tertahan.has(op.fotoId)) continue
+    const sisa = await bacaOutbox()
+    if (sisa.some((lain) => !operasiFoto(lain) && lain.tiketId === op.tiketId)) continue
+    if (!(await kirimSatu(db, op, pastikanJalan))) tertahan.add(op.fotoId)
+    else umumkan()
+  }
 }
 
 async function tarikTabel(db, nama, kolom, pastikanJalan) {
@@ -107,8 +201,12 @@ async function tarikTabel(db, nama, kolom, pastikanJalan) {
     posisi = baris.at(-1)
 
     const tx = db.transaction([nama, 'outbox', 'meta'], 'readwrite')
-    const antre = nama === 'tickets' ? await tx.objectStore('outbox').getAll() : []
-    const punyaPerubahanLokal = new Set(antre.map((op) => op.tiketId))
+    const antre = await tx.objectStore('outbox').getAll()
+    const punyaPerubahanLokal = new Set(
+      antre
+        .filter((op) => SASARAN[op.jenis]?.tabel === nama)
+        .map((op) => op[SASARAN[op.jenis].kunci]),
+    )
     for (const b of baris) {
       if (!punyaPerubahanLokal.has(b.id)) tx.objectStore(nama).put(b)
     }
@@ -134,6 +232,7 @@ async function tarik(db, pastikanJalan) {
   }
   await tarikTabel(db, 'tickets', 'updated_at', pastikanJalan)
   await tarikTabel(db, 'status_history', 'synced_at', pastikanJalan)
+  await tarikTabel(db, 'attachments', 'updated_at', pastikanJalan)
   if (!(await db.get('meta', 'pernah_ditarik'))) {
     await db.put('meta', true, 'pernah_ditarik')
     umumkan()
@@ -165,9 +264,10 @@ export function mulaiSync(db, saatSesiHabis) {
       const ditolak = await navigator.locks.request('tiket-sync', async () => {
         pastikanJalan()
         await pastikanSesi()
-        const jumlah = await kirim(db, pastikanJalan)
+        await kirimData(db, pastikanJalan)
         await tarik(db, pastikanJalan)
-        return jumlah
+        await kirimFoto(db, pastikanJalan, () => ulang)
+        return (await bacaOutbox()).filter((op) => op.galat).length
       })
       pastikanJalan()
       aturKeadaan(ditolak > 0 ? 'ditolak' : 'diam')

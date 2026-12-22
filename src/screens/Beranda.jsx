@@ -1,45 +1,24 @@
 import { Link } from 'react-router-dom'
+import KartuTiket from '../components/KartuTiket.jsx'
 import Menu from '../components/Menu.jsx'
 import StatusSync, { useKeadaanSync } from '../components/StatusSync.jsx'
 import { useJudul } from '../components/useJudul.js'
-import { bacaOutbox, bacaTiket, pernahDitarik } from '../data/db.js'
+import { bacaDaftar } from '../data/db.js'
 import { useData } from '../data/useData.js'
-import { labelStatus, nomorTiket, urutkanBeranda } from '../domain/status.js'
-
-async function ambilBeranda() {
-  const [tiket, outbox, ditarik] = await Promise.all([bacaTiket(), bacaOutbox(), pernahDitarik()])
-  return {
-    daftar: urutkanBeranda(tiket),
-    gagalKirim: new Set(outbox.filter((op) => op.galat).map((op) => op.tiketId)),
-    ditarik,
-  }
-}
-
-function KartuTiket({ tiket, gagal }) {
-  const rincian = [labelStatus(tiket.status), tiket.location].filter(Boolean).join(' · ')
-  return (
-    <li>
-      <Link className="kartu" to={`/tiket/${tiket.id}`}>
-        <span className="baris-atas">
-          <span className="nomor">{nomorTiket(tiket.seq)}</span>
-          {gagal && <span className="teks-bahaya">Gagal kirim</span>}
-          {tiket.priority === 'tinggi' && <span className="teks-bahaya">Prioritas tinggi</span>}
-        </span>
-        <span className="judul-kartu">{tiket.title}</span>
-        <span className={tiket.status === 'menunggu' ? 'rincian menunggu' : 'rincian'}>
-          {rincian}
-        </span>
-      </Link>
-    </li>
-  )
-}
+import { nggantung } from '../domain/nggantung.js'
+import { urutkanBeranda } from '../domain/status.js'
 
 export default function Beranda() {
   useJudul('Tiket saya')
-  const { data, galat } = useData(ambilBeranda)
+  const { data, galat } = useData(bacaDaftar)
   const keadaan = useKeadaanSync()
 
-  const jumlah = data?.daftar.length ?? 0
+  const daftar = data ? urutkanBeranda(data.tiket) : []
+  const jumlah = daftar.length
+  const sekarang = Date.now()
+  const lewatBatas = new Set(
+    daftar.filter((t) => nggantung(t, data.batasHari, sekarang)).map((t) => t.id),
+  )
   const kosong = data && jumlah === 0
   const menungguTarikan = kosong && !data.ditarik
   const memuat = !galat && (!data || (menungguTarikan && keadaan !== 'gagal' && keadaan !== 'offline'))
@@ -57,10 +36,22 @@ export default function Beranda() {
           <p className="hitungan">
             {angkaPasti && (
               <>
-                <strong>{jumlah}</strong> <span>tiket terbuka</span>
+                <strong>{jumlah}</strong>{' '}
+                <span>
+                  tiket terbuka
+                  {jumlah > 0 && (
+                    <span className="hitungan-lewat">
+                      {lewatBatas.size === 0 ? 'belum ada yang' : lewatBatas.size} lewat {data.batasHari}{' '}
+                      hari
+                    </span>
+                  )}
+                </span>
               </>
             )}
           </p>
+          <Link className="tombol-cari" to="/cari">
+            Cari tiket atau solusi
+          </Link>
         </div>
       </header>
 
@@ -85,8 +76,13 @@ export default function Beranda() {
         )}
         {jumlah > 0 && (
           <ul className="daftar">
-            {data.daftar.map((t) => (
-              <KartuTiket key={t.id} tiket={t} gagal={data.gagalKirim.has(t.id)} />
+            {daftar.map((t) => (
+              <KartuTiket
+                key={t.id}
+                tiket={t}
+                gagal={data.gagalKirim.has(t.id)}
+                lewatBatas={lewatBatas.has(t.id)}
+              />
             ))}
           </ul>
         )}

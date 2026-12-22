@@ -1,8 +1,12 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { supabase } from '../data/supabase.js'
+import GulirKeAtas from '../components/GulirKeAtas.jsx'
 import Beranda from '../screens/Beranda.jsx'
+import Cari from '../screens/Cari.jsx'
 import DetailTiket from '../screens/DetailTiket.jsx'
+import EditTiket from '../screens/EditTiket.jsx'
 import Login from '../screens/Login.jsx'
+import Pengaturan from '../screens/Pengaturan.jsx'
 import TiketBaru from '../screens/TiketBaru.jsx'
 import { PenyediaSesi, useSesi } from './sesi.jsx'
 
@@ -59,12 +63,16 @@ export default function App() {
   return (
     <PenyediaSesi>
       <BrowserRouter>
+        <GulirKeAtas />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route element={<Penjaga />}>
             <Route path="/" element={<Beranda />} />
             <Route path="/baru" element={<TiketBaru />} />
             <Route path="/tiket/:id" element={<DetailTiket />} />
+            <Route path="/tiket/:id/edit" element={<EditTiket />} />
+            <Route path="/cari" element={<Cari />} />
+            <Route path="/pengaturan" element={<Pengaturan />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

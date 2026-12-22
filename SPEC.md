@@ -43,6 +43,7 @@ supabase/migrations/001_init.sql
 | `/` | Header: jumlah tiket terbuka, jumlah nggantung, tombol cari. Daftar tiket terbuka. Tombol "Tiket baru" |
 | `/baru` | Judul (wajib, fokus otomatis), chip kategori, chip prioritas, lokasi, pelapor, catatan |
 | `/tiket/:id` | Detail, ubah status, solusi, foto, riwayat status |
+| `/tiket/:id/edit` | Ubah judul, kategori, prioritas, lokasi |
 | `/cari` | Kata kunci, filter status, kategori, prioritas |
 | `/rekap` | Pilih bulan, ringkasan, export CSV |
 | `/pengaturan` | Kategori, batas hari nggantung, backup, keluar |
@@ -173,7 +174,9 @@ Kategori awal diisi app saat login pertama, kalau tabel `categories` masih koson
 
 **Kirim:** satu per satu sesuai urutan. Insert memakai upsert dengan `ignoreDuplicates`. Operasi dihapus dari outbox setelah server menjawab sukses. Kalau gagal karena jaringan, berhenti dan coba lagi nanti. Kalau ditolak server, tandai tiketnya "Gagal kirim" dan tampilkan alasannya.
 
-**Tarik:** setelah outbox kosong, ambil baris dengan `updated_at` atau `synced_at` lebih baru dari tarikan terakhir dikurangi satu menit. Ambil per halaman 500 baris.
+Foto dikirim paling akhir, setelah tarikan, supaya unggahan lambat tidak menahan perubahan tiket. Foto yang ditolak hanya menahan foto itu sendiri. File foto disimpan di perangkat sampai terkirim, lalu dibuang dan ditampilkan lewat signed URL.
+
+**Tarik:** setelah operasi selain foto terkirim, ambil baris dengan `updated_at` atau `synced_at` lebih baru dari tarikan terakhir dikurangi satu menit. Ambil per halaman 500 baris.
 
 **Kapan jalan:** app dibuka, event `online`, app kembali ke depan, dan setelah simpan.
 

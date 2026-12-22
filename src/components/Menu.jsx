@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useSesi } from '../app/sesi.jsx'
 import { jumlahAntrean } from '../data/db.js'
 
@@ -53,6 +54,9 @@ export default function Menu() {
       </button>
       <div id="isi-menu" className="isi-menu" hidden={!buka}>
         <p>{pemilik?.email}</p>
+        <Link className="tombol" to="/pengaturan">
+          Pengaturan
+        </Link>
         <button type="button" className="tombol" onClick={mintaKeluar}>
           Keluar
         </button>

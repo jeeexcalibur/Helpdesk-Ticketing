@@ -21,16 +21,19 @@ Cek: `npm run build` sukses, layar kosong tampil.
 - [x] Tiket baru
 - [x] Detail: ubah status, solusi, riwayat
 - [x] State kosong, memuat, gagal sync, offline
-- [ ] **[PEMILIK]** Deploy ke Cloudflare Pages atau Vercel, isi env
+- [x] **[PEMILIK]** Deploy ke Cloudflare Pages atau Vercel, isi env
 
 Cek: buat tiket dari HP kurang dari 30 detik, muncul di laptop. Test `status.js` lolos.
 
 ## Tahap 2: foto, pencarian, nggantung
-- [ ] `foto.js`: kompres, buang EXIF
-- [ ] Unggah, tampil, dan hapus foto
-- [ ] Cari dengan filter status, kategori, prioritas
-- [ ] Hitungan nggantung di header dan penanda di kartu
-- [ ] Pengaturan: kategori dan batas hari
+- [x] `foto.js`: kompres, buang EXIF
+- [x] Unggah, tampil, dan hapus foto
+- [x] Cari dengan filter status, kategori, prioritas
+- [x] Hitungan nggantung di header dan penanda di kartu
+- [x] Pengaturan: kategori dan batas hari
+- [x] Edit tiket: judul, kategori, lokasi, prioritas (tambahan, disetujui pemilik 22 Desember 2026)
+- [ ] **[PEMILIK]** Cek di dashboard Supabase bahwa bucket `bukti` ada dan tidak publik
+- [ ] **[PEMILIK]** Coba foto dari kamera HP asli
 
 Cek: foto kamera jadi sekitar 300 KB tanpa data lokasi. Solusi lama ketemu lewat kata kunci.
 

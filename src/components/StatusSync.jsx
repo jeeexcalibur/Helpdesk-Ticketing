@@ -20,7 +20,8 @@ export default function StatusSync() {
       )}
       {keadaan === 'ditolak' && (
         <p className="pesan-sync">
-          Server menolak sebagian perubahan. Buka tiket bertanda Gagal kirim untuk melihat alasannya.
+          Server menolak sebagian perubahan. Alasannya ada di tiket atau kategori bertanda Gagal
+          kirim.
         </p>
       )}
     </div>

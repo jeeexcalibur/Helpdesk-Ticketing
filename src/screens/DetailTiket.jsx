@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import FotoTiket from '../components/FotoTiket.jsx'
 import Pilihan from '../components/Pilihan.jsx'
 import StatusSync from '../components/StatusSync.jsx'
 import { useJudul } from '../components/useJudul.js'
+import { waktu } from '../components/waktu.js'
 import { bacaDetail, simpanSolusi, ubahStatus } from '../data/db.js'
 import { cobaLagi } from '../data/sync.js'
 import { useData } from '../data/useData.js'
 import { STATUS, labelPrioritas, labelStatus, nomorTiket } from '../domain/status.js'
-
-const formatWaktu = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-const waktu = (iso) => formatWaktu.format(new Date(iso))
 
 function Solusi({ tiket }) {
   const [draf, setDraf] = useState(null)
@@ -86,7 +79,7 @@ function Solusi({ tiket }) {
 }
 
 function Isi({ detail }) {
-  const { tiket, riwayat, kategori, galat } = detail
+  const { tiket, riwayat, kategori, foto, galat } = detail
   const [galatStatus, setGalatStatus] = useState(false)
   useJudul(tiket.title)
 
@@ -136,6 +129,7 @@ function Isi({ detail }) {
             </p>
           )}
           <Solusi tiket={tiket} />
+          <FotoTiket tiketId={tiket.id} daftar={foto} />
         </div>
 
         <div className="tumpuk">
@@ -179,14 +173,20 @@ function Isi({ detail }) {
 
 export default function DetailTiket() {
   const { id } = useParams()
+  const { state } = useLocation()
   const { data, galat } = useData(bacaDetail, id)
 
   return (
     <div className="halaman">
       <header className="kepala-kecil">
-        <Link className="tombol" to="/">
+        <Link className="tombol" to={state?.saringan ? '/cari' : '/'} state={state}>
           Kembali
         </Link>
+        {data && (
+          <Link className="tombol" to={`/tiket/${id}/edit`} state={state}>
+            Edit tiket
+          </Link>
+        )}
       </header>
       <main className="isi">
         <StatusSync />
