@@ -20,7 +20,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { JUMLAH_TOMBOL, aturTombol } from '../domain/keypad.js'
-import { HAPUS, TUTS } from '../domain/ketikan.js'
+import { TUTS } from '../domain/ketikan.js'
 import { bolehBergerak } from './gerakan.js'
 import { dengarkan, tundaKetikan } from './ketik.js'
 import { WARNA_KETIK } from './warnaKetik.js'
@@ -34,7 +34,6 @@ const TINGGI_PANDANG = 5.3
 const ARAH_KAMERA = new Vector3(-2.2, 6.2, 5.2).normalize()
 const PUSAT = new Vector3(0.05, -0.1, 0.34)
 const JEDA_TEKAN = 130
-const ASAL_SAPAAN = new Vector3(-3, 0, 2)
 const JARAK_GULIR = 300
 const JEDA_SETELAH_SENTUH = 1800
 
@@ -115,22 +114,8 @@ const gambarAngka = ({ angka, tinggi }) =>
 const gambarHuruf = (tuts) =>
   buatTekstur((x) => {
     x.fillStyle = WARNA_HURUF
-    if (tuts !== HAPUS) {
-      x.font = `900 140px ${HURUF}`
-      x.fillText(tuts, 128, 136)
-      return
-    }
-    x.strokeStyle = WARNA_HURUF
-    x.lineWidth = 22
-    x.lineCap = 'round'
-    x.lineJoin = 'round'
-    x.beginPath()
-    x.moveTo(196, 128)
-    x.lineTo(66, 128)
-    x.moveTo(112, 80)
-    x.lineTo(64, 128)
-    x.lineTo(112, 176)
-    x.stroke()
+    x.font = `900 140px ${HURUF}`
+    x.fillText(tuts, 128, 136)
   })
 
 function buatPapan() {
@@ -254,7 +239,7 @@ function buatPapan() {
     )
   }
 
-  function rambatkan(asal, kuat, tunda = 0) {
+  function rambatkan(asal, kuat) {
     for (const t of tombol) {
       const jauh = t.grup.position.distanceTo(asal)
       if (t.grup.position === asal || t === ditekan) continue
@@ -265,7 +250,7 @@ function buatPapan() {
           t.tekan = Math.sin(p * Math.PI * 2) * kuat * (1 - p) * Math.max(0.2, 1 - jauh / 6)
           letakkan(t)
         },
-        { tunda: tunda + jauh * 0.075, irama: rata, usai: () => letakkan(t) },
+        { tunda: jauh * 0.075, irama: rata, usai: () => letakkan(t) },
       )
     }
   }
@@ -370,7 +355,7 @@ function buatPapan() {
   }
 
   // Warna tombol berisi tiket punya arti status, jadi hanya tombol huruf yang boleh menyala.
-  function nyalakan(t, warna, lama, tunda = 0) {
+  function nyalakan(t, warna, lama) {
     if (t.isi || !bolehBergerak()) return
     const dari = new Color(warna)
     const ke = new Color(WARNA_KOSONG)
@@ -382,15 +367,8 @@ function buatPapan() {
         t.badan.material.color.lerpColors(dari, ke, p)
         t.angka.material.color.lerpColors(HURUF_GELAP, HURUF_TERANG, p)
       },
-      { irama: makinCepat, tunda },
+      { irama: makinCepat },
     )
-  }
-
-  function sapukanWarna(tunda = 0) {
-    tombol.forEach((t, i) => {
-      const urut = (i % KOLOM) + Math.floor(i / KOLOM)
-      nyalakan(t, WARNA_KETIK[urut % WARNA_KETIK.length], 0.9, tunda + urut * 0.08)
-    })
   }
 
   let urutanWarna = 0
@@ -407,7 +385,7 @@ function buatPapan() {
       },
       { irama: rata },
     )
-    nyalakan(t, WARNA_KETIK[urutanWarna++ % WARNA_KETIK.length], 1.3)
+    nyalakan(t, WARNA_KETIK[urutanWarna++ % WARNA_KETIK.length], 1.6)
     const { x, z } = t.grup.position
     gerakkan(
       'miring',
@@ -433,20 +411,10 @@ function buatPapan() {
     )
   }
 
-  function saatKetikan({ jenis, tuts, selesai }) {
+  function saatKetikan({ jenis, tuts }) {
     if (jenis === 'tuts') ketuk(tuts)
     if (jenis === 'acak') ketuk(Math.floor(Math.random() * JUMLAH_TOMBOL))
     if (jenis === 'tolak') tolak()
-    if (selesai) {
-      rambatkan(tombol[tuts].grup.position, 0.2, 0.2)
-      sapukanWarna(0.25)
-    }
-  }
-
-  function sapa(tunda) {
-    if (!bolehBergerak()) return
-    rambatkan(ASAL_SAPAAN, 0.36, tunda)
-    sapukanWarna(tunda)
   }
 
   function atur(pemilik, daftar) {
@@ -461,22 +429,18 @@ function buatPapan() {
     )
     ids = aturTombol(ids, [...isiBaru.keys()])
     // Perubahan dari layar lain baru dimainkan setelah papan sempat terlihat.
-    const baruTampil = baruDipasang
-    let tunda = baruTampil ? 0.35 : 0
-    let berubah = false
+    let tunda = baruDipasang ? 0.35 : 0
     baruDipasang = false
     tombol.forEach((t, i) => {
       const lama = t.isi
       const baru = isiBaru.get(ids[i]) ?? null
       if (JSON.stringify(lama) === JSON.stringify(baru)) return
       t.isi = baru
-      berubah = true
       if (!lama) munculkan(t, tunda, !pertama)
       else if (lama.id !== baru?.id) benamkan(t, tunda, daftar.length ? 0.24 : 0.5, baru)
       else kedipkan(t, tunda)
       tunda += 0.09
     })
-    if (baruTampil && !berubah) sapa(0.2)
   }
 
   function selesaikanGerak() {
@@ -561,10 +525,6 @@ function buatPapan() {
     if (e.pointerType !== 'mouse' || ditekan || !bolehBergerak()) return
     condongkan((e.clientY / innerHeight - 0.5) * 0.16, (0.5 - e.clientX / innerWidth) * 0.22, 0.5)
   }
-  function saatTerlihat() {
-    if (document.visibilityState === 'visible') sapa(0.15)
-  }
-
   let berhentiDengar = null
 
   return {
@@ -582,7 +542,6 @@ function buatPapan() {
       pengamat.observe(wadah)
       window.addEventListener('scroll', saatGulir, { passive: true })
       window.addEventListener('pointermove', saatTetikus, { passive: true })
-      document.addEventListener('visibilitychange', saatTerlihat)
       berhentiDengar = dengarkan(saatKetikan)
       saatGulir()
     },
@@ -590,7 +549,6 @@ function buatPapan() {
       berhentiDengar?.()
       window.removeEventListener('scroll', saatGulir)
       window.removeEventListener('pointermove', saatTetikus)
-      document.removeEventListener('visibilitychange', saatTerlihat)
       lepaskan()
       selesaikanGerak()
       cancelAnimationFrame(bingkai)

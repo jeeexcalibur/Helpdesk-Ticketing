@@ -1,10 +1,11 @@
-import { AWAL, NAMA_APP, langkahBerikut, teksDari } from '../domain/ketikan.js'
+import { AWAL, NAMA_APP, langkahBerikut } from '../domain/ketikan.js'
 import { bolehBergerak } from './gerakan.js'
 
 const KUNCI = 'tiket-ketikan-dijeda'
 const JEDA_PERTAMA = 700
 
 let keadaan = AWAL
+let judul = ''
 let penunda = 0
 let terlihat = true
 let dijeda = false
@@ -18,8 +19,8 @@ const pendengar = new Set()
 
 const bolehMengetik = () => bolehBergerak() && !dijeda
 export const ketikanDijeda = () => dijeda
-// Saat tidak mengetik, nama app tampil utuh.
-export const teksKetikan = () => (bolehMengetik() ? teksDari(keadaan) : NAMA_APP)
+// Judul hanya ikut terketik sekali di awal, lalu tetap berisi nama app.
+export const teksJudul = () => (bolehMengetik() ? judul : NAMA_APP)
 
 // Jenis kejadian: tuts, acak, tolak, dan segar.
 export function pancarkan(kejadian) {
@@ -31,9 +32,10 @@ function maju() {
     pancarkan({ jenis: 'segar' })
     return
   }
-  const { keadaan: berikut, tuts, jeda, selesai } = langkahBerikut(keadaan)
+  const { teks, keadaan: berikut, tuts, jeda } = langkahBerikut(keadaan)
   keadaan = berikut
-  pancarkan({ jenis: 'tuts', tuts, selesai })
+  if (judul !== NAMA_APP) judul = teks
+  pancarkan({ jenis: 'tuts', tuts })
   jadwalkan(jeda)
 }
 
@@ -63,6 +65,7 @@ export function dengarkan(dengar) {
 export function jedaKetikan(nilai) {
   dijeda = nilai
   keadaan = AWAL
+  judul = NAMA_APP
   try {
     localStorage.setItem(KUNCI, nilai ? 'ya' : 'tidak')
   } catch (galat) {

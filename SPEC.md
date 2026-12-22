@@ -9,7 +9,7 @@ Turunan dari `PRD.md`. Tampilan mengikuti `DESIGN.md`. Status: draf, 22 Desember
 - `@supabase/supabase-js` untuk Auth, database, dan Storage
 - `idb` untuk IndexedDB
 - `fflate` untuk ZIP backup
-- `@fontsource/m-plus-rounded-1c` supaya font ikut terbundel
+- `@fontsource/m-plus-rounded-1c` sebagai sumber font. Salinannya di `src/fonts` dibuat oleh `scripts/perhalus-font.mjs`, supaya hurufnya halus di Windows
 - `three` untuk papan tombol 3D di beranda, dimuat sebagai file terpisah
 - CSS biasa dengan custom properties dari `DESIGN.md`
 - `vitest` untuk logika murni

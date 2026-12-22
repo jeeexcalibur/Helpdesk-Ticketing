@@ -1,40 +1,28 @@
 export const NAMA_APP = "Ticket'in"
-export const KATA = [
-  { teks: NAMA_APP, tahan: 3400 },
-  { teks: 'Nuruma', tahan: 2200 },
-]
+const JEDA_ANTAR_KATA = 5000
+export const KATA = [NAMA_APP, 'Nurumadesu']
 
-export const HAPUS = 'hapus'
-// Kedua kata memakai 10 huruf berbeda. Ditambah apostrof dan hapus, pas 12 tombol papan.
-export const TUTS = ['T', 'I', 'C', 'K', 'E', 'N', 'U', 'R', 'M', 'A', "'", HAPUS]
-const TUTS_HAPUS = TUTS.indexOf(HAPUS)
+// Kedua kata memakai tepat 12 huruf berbeda. Susunannya mengikuti QWERTY, supaya ketikannya
+// melompat antar tombol dan tidak berjalan urut dari kiri atas.
+export const TUTS = ['E', 'R', 'T', 'U', 'A', 'S', 'D', 'I', 'C', 'N', 'M', 'K']
 
-const IRAMA = [210, 150, 180, 130, 240, 160, 200]
-const JEDA_HAPUS = 80
-const JEDA_KATA_BARU = 450
+const IRAMA = [270, 210, 240, 190, 300, 220, 260]
 
-export const AWAL = { kata: 0, panjang: 0, menghapus: false }
+export const AWAL = { kata: 0, panjang: 0 }
 
-export const teksDari = ({ kata, panjang }) => KATA[kata].teks.slice(0, panjang)
+const tutsUntuk = (huruf) => TUTS.indexOf(huruf.toUpperCase())
 
-export function langkahBerikut({ kata, panjang, menghapus }) {
-  const { teks, tahan } = KATA[kata]
-  if (menghapus) {
-    const habis = panjang <= 1
-    return {
-      keadaan: habis
-        ? { ...AWAL, kata: (kata + 1) % KATA.length }
-        : { kata, panjang: panjang - 1, menghapus: true },
-      tuts: TUTS_HAPUS,
-      jeda: habis ? JEDA_KATA_BARU : JEDA_HAPUS,
-      selesai: false,
-    }
-  }
-  const selesai = panjang + 1 === teks.length
+export function langkahBerikut({ kata, panjang }) {
+  const teks = KATA[kata]
+  let akhir = panjang + 1
+  // Apostrof tidak punya tombol, jadi muncul bersama huruf sebelumnya.
+  while (akhir < teks.length && tutsUntuk(teks[akhir]) < 0) akhir++
+  const selesai = akhir === teks.length
   return {
-    keadaan: { kata, panjang: panjang + 1, menghapus: selesai },
-    tuts: TUTS.indexOf(teks[panjang].toUpperCase()),
-    jeda: selesai ? tahan : IRAMA[panjang % IRAMA.length],
+    teks: teks.slice(0, akhir),
+    keadaan: selesai ? { kata: (kata + 1) % KATA.length, panjang: 0 } : { kata, panjang: akhir },
+    tuts: tutsUntuk(teks[panjang]),
+    jeda: selesai ? JEDA_ANTAR_KATA : IRAMA[panjang % IRAMA.length],
     selesai,
   }
 }

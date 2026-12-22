@@ -31,13 +31,13 @@ M PLUS Rounded 1c (500, 700, 900): sudutnya bulat seperti huruf di keycap. File 
 - Papan tombol 3D di header beranda. Satu tiket terbuka adalah satu tombol yang menonjol dengan nomor tiketnya, paling banyak 12 tombol. Jumlah lengkapnya ada di angka besar dan daftar.
 - Kartu dan tombol punya tepi bawah tebal, lalu turun saat ditekan. Pilihan yang aktif tetap turun, seperti tombol yang sedang ditekan.
 
-- Dua belas tombol papan berisi huruf T I C K E N U R M A, apostrof, dan hapus: tepat yang dibutuhkan untuk mengetik "Ticket'in" dan "Nuruma". Nomor tiket menggantikan huruf di tombolnya.
+- Dua belas tombol papan berisi 12 huruf yang dibutuhkan untuk mengetik "Ticketin" dan "Nurumadesu". Susunannya mengikuti QWERTY supaya ketikannya melompat, tidak urut dari kiri atas. Nomor tiket menggantikan huruf di tombolnya.
 - Latar header dan login berupa petak tombol besar yang samar.
 - Kalau tidak ada tiket terbuka, header dan papan mengisi layar.
 - Login: papan yang sama di latar biru penuh, isian di kartu putih.
 
 ## Gerakan
-Papan mengetik "Ticket'in", menghapusnya, mengetik "Nuruma", lalu mengulang. Tujuannya memberi app ciri khas, dan hasil ketikannya tampil sebagai judul. Pembaca layar selalu mendapat judul "Ticket'in". Tombol jeda ada di header beranda dan di login, dan pilihannya diingat per perangkat. Ketikan berhenti saat judul tidak terlihat, tab tersembunyi, atau pengguna sedang menyentuh papan.
+Papan mengetik "Ticketin", diam 5 detik, mengetik "Nurumadesu", diam 5 detik, lalu mengulang. Hanya tombol yang diketik yang turun dan menyala. Tujuannya memberi app ciri khas. Judul di header dan login ikut terketik sekali di awal, lalu tetap "Ticket'in". Nurumadesu hanya ada di papan. Pembaca layar selalu mendapat judul "Ticket'in". Tombol jeda ada di header beranda dan di login, dan pilihannya diingat per perangkat. Ketikan berhenti saat judul tidak terlihat, tab tersembunyi, atau pengguna sedang menyentuh papan.
 
 Gerakan lain menjawab sentuhan atau satu perubahan.
 
@@ -49,10 +49,8 @@ Gerakan lain menjawab sentuhan atau satu perubahan.
 | Daftar berubah urutan | Kartu bergeser ke tempat barunya |
 | Papan disentuh atau digeser jari | Tombol di bawah jari turun, papan condong, lalu getarannya merambat. Tombol kosong ikut bereaksi |
 | Papan mengetik satu huruf | Tombolnya turun dan menyala, gelombang menjalar di latar, huruf yang sama muncul sebentar di petak kosong |
-| Satu kata selesai diketik | Warna menyapu semua tombol huruf |
 | Isian login diketik | Tombol acak ikut turun, supaya isi password tidak terbaca dari papan |
 | Login ditolak | Semua tombol menyala merah dan papan bergeleng |
-| Beranda dibuka atau app kembali tampil | Satu gelombang melewati papan |
 | Beranda digulir | Papan miring mengikuti gulir |
 | Pindah layar | Isi layar naik sedikit ke tempatnya |
 

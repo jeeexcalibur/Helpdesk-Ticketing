@@ -1,10 +1,10 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { aturTerlihat, dengarkan, teksKetikan } from '../app/ketik.js'
+import { aturTerlihat, dengarkan, teksJudul } from '../app/ketik.js'
 import { NAMA_APP } from '../domain/ketikan.js'
 
 export default function NamaKetik() {
   const judul = useRef(null)
-  const teks = useSyncExternalStore(dengarkan, teksKetikan)
+  const teks = useSyncExternalStore(dengarkan, teksJudul)
 
   useEffect(() => {
     const pengamat = new IntersectionObserver(([masuk]) => aturTerlihat(masuk.isIntersecting))
@@ -20,7 +20,7 @@ export default function NamaKetik() {
       <span className="hanya-pembaca">{NAMA_APP}</span>
       <span aria-hidden="true">
         {teks}
-        <span className="kursor" />
+        {teks !== NAMA_APP && <span className="kursor" />}
       </span>
     </h1>
   )

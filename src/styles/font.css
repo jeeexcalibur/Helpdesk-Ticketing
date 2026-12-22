@@ -1,0 +1,23 @@
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../fonts/m-plus-rounded-1c-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../fonts/m-plus-rounded-1c-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url('../fonts/m-plus-rounded-1c-900.woff2') format('woff2');
+}

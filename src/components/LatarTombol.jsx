@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { bolehBergerak } from '../app/gerakan.js'
 import { dengarkan } from '../app/ketik.js'
 import { WARNA_KETIK } from '../app/warnaKetik.js'
-import { HAPUS, TUTS } from '../domain/ketikan.js'
+import { TUTS } from '../domain/ketikan.js'
 
 const SISI = 46
 const JARAK = 56
@@ -109,7 +109,7 @@ function siapkan(kanvas) {
     })
   }
 
-  function saatKetikan({ jenis, tuts, selesai }) {
+  function saatKetikan({ jenis, tuts }) {
     if (jenis === 'segar' || !bolehBergerak()) return
     const asal = wadah.getBoundingClientRect()
     const sumber = (wadah.querySelector('.keypad') ?? wadah).getBoundingClientRect()
@@ -118,15 +118,14 @@ function siapkan(kanvas) {
       x: sumber.left - asal.left + sumber.width / 2,
       y: sumber.top - asal.top + sumber.height / 2,
       mulai: kini,
-      kuat: selesai || jenis === 'tolak' ? 1 : 0.55,
+      kuat: jenis === 'tolak' ? 1 : 0.55,
     })
-    const tulisan = jenis === 'tuts' && TUTS[tuts] !== HAPUS ? TUTS[tuts] : ''
-    if (tulisan) {
+    if (jenis === 'tuts') {
       const terpakai = new Set(huruf.map((h) => h.kotak))
       const bebas = kotakBebas().filter((k) => !terpakai.has(k))
       const pilihan = bebas[Math.floor(Math.random() * bebas.length)]
       const warna = WARNA_KETIK[urutanWarna++ % WARNA_KETIK.length]
-      if (pilihan) huruf.push({ kotak: pilihan, tulisan, warna, mulai: kini })
+      if (pilihan) huruf.push({ kotak: pilihan, tulisan: TUTS[tuts], warna, mulai: kini })
     }
     if (!bingkai) bingkai = requestAnimationFrame(gambar)
   }
