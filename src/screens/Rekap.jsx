@@ -154,7 +154,7 @@ function ExportCsv({ data, bulan }) {
   )
 }
 
-function MasihTerbuka({ data }) {
+function MasihTerbuka({ data, bulan }) {
   const daftar = urutkanBeranda(data.tiket)
   const sekarang = Date.now()
   return (
@@ -172,6 +172,7 @@ function MasihTerbuka({ data }) {
             tiket={t}
             kirim={data.kirim}
             lewatBatas={nggantung(t, data.batasHari, sekarang)}
+            keadaan={{ asal: `/rekap?bulan=${bulan}` }}
           />
         ))}
       </ul>
@@ -246,7 +247,7 @@ export default function Rekap() {
               <ExportCsv key={bulan} data={data} bulan={bulan} />
             </div>
             <div className="tumpuk">
-              <MasihTerbuka data={data} />
+              <MasihTerbuka data={data} bulan={bulan} />
             </div>
           </div>
         )}

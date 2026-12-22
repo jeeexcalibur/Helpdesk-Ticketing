@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import FotoTiket from '../components/FotoTiket.jsx'
-import Pilihan from '../components/Pilihan.jsx'
 import StatusSync from '../components/StatusSync.jsx'
 import { useJudul } from '../components/useJudul.js'
 import { waktu } from '../components/waktu.js'
@@ -78,6 +77,14 @@ function Solusi({ tiket }) {
   )
 }
 
+// Di Windows, panah dan huruf mengganti nilai tanpa membuka daftar, jadi status yang cuma dilewati ikut tercatat.
+function bukaDaftar(e) {
+  const mengganti = /^(Arrow|Home|End|Page)/.test(e.key) || (e.key.length === 1 && e.key !== ' ')
+  if (!mengganti || e.altKey || e.ctrlKey || e.metaKey) return
+  e.preventDefault()
+  e.currentTarget.showPicker?.()
+}
+
 function Isi({ detail }) {
   const { tiket, riwayat, kategori, foto, galat, antre } = detail
   const [galatStatus, setGalatStatus] = useState(false)
@@ -125,12 +132,28 @@ function Isi({ detail }) {
 
       <div className="dua-kolom">
         <div className="tumpuk">
-          <Pilihan label="Status" opsi={STATUS} nilai={tiket.status} onPilih={pilihStatus} />
-          {galatStatus && (
-            <p className="galat" role="alert">
-              Status gagal disimpan di perangkat ini. Coba lagi.
-            </p>
-          )}
+          <div className="kolom">
+            <label className="label" htmlFor="status">
+              Status
+            </label>
+            <select
+              id="status"
+              value={tiket.status}
+              onChange={(e) => pilihStatus(e.target.value)}
+              onKeyDown={bukaDaftar}
+            >
+              {STATUS.map((s) => (
+                <option key={s.nilai} value={s.nilai}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            {galatStatus && (
+              <p className="galat" role="alert">
+                Status gagal disimpan di perangkat ini. Coba lagi.
+              </p>
+            )}
+          </div>
           <Solusi tiket={tiket} />
           <FotoTiket tiketId={tiket.id} daftar={foto} />
         </div>
@@ -182,7 +205,7 @@ export default function DetailTiket() {
   return (
     <div className="halaman">
       <header className="kepala-kecil">
-        <Link className="tombol" to={state?.saringan ? '/cari' : '/'} state={state}>
+        <Link className="tombol" to={state?.saringan ? '/cari' : (state?.asal ?? '/')} state={state}>
           Kembali
         </Link>
         {data && (

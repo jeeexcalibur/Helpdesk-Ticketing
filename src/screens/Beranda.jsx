@@ -54,9 +54,14 @@ export default function Beranda() {
               </>
             )}
           </p>
-          <Link className="tombol-cari" to="/cari">
-            Cari tiket atau solusi
-          </Link>
+          <div className="baris-cari">
+            <Link className="tombol-cari" to="/cari">
+              Cari tiket atau solusi
+            </Link>
+            <Link className="tombol" to="/riwayat">
+              Riwayat
+            </Link>
+          </div>
         </div>
       </header>
 

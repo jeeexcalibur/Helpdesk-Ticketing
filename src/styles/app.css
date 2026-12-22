@@ -71,7 +71,18 @@
   font-weight: 400;
 }
 
+.baris-cari {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.baris-cari .tombol {
+  min-height: 48px;
+}
+
 .tombol-cari {
+  flex: 1 1 200px;
   min-height: 48px;
   padding: 11px 18px;
   display: flex;

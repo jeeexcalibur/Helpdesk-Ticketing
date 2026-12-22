@@ -40,11 +40,12 @@ supabase/migrations/001_init.sql
 | Rute | Isi |
 |---|---|
 | `/login` | Email dan password. Tidak ada tombol daftar |
-| `/` | Header: jumlah tiket terbuka, jumlah nggantung, tombol cari. Daftar tiket terbuka. Tombol "Tiket baru" |
+| `/` | Header: jumlah tiket terbuka, jumlah nggantung, tombol cari, tombol "Riwayat". Daftar tiket terbuka. Tombol "Tiket baru" |
 | `/baru` | Judul (wajib, fokus otomatis), chip kategori, chip prioritas, lokasi, pelapor, catatan |
-| `/tiket/:id` | Detail, ubah status, solusi, foto, riwayat status |
+| `/tiket/:id` | Detail, ubah status lewat dropdown, solusi, foto, riwayat status |
 | `/tiket/:id/edit` | Ubah judul, kategori, prioritas, lokasi |
 | `/cari` | Kata kunci, filter status, kategori, prioritas |
+| `/riwayat` | Tiket selesai, yang terakhir ditutup di atas, dikelompokkan per bulan, dengan cuplikan solusi |
 | `/rekap` | Pilih bulan, ringkasan, export CSV |
 | `/pengaturan` | Kategori, batas hari nggantung, backup, keluar |
 

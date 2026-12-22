@@ -1,9 +1,20 @@
 import { Link } from 'react-router-dom'
 import { umurHari } from '../domain/nggantung.js'
 import { labelStatus, nomorTiket } from '../domain/status.js'
+import { waktu } from './waktu.js'
 
-export default function KartuTiket({ tiket, kirim, lewatBatas, solusi = false, keadaan }) {
-  const rincian = [labelStatus(tiket.status), tiket.location].filter(Boolean).join(' · ')
+export default function KartuTiket({
+  tiket,
+  kirim,
+  lewatBatas,
+  solusi = false,
+  waktuSelesai = false,
+  keadaan,
+}) {
+  const status = labelStatus(tiket.status)
+  const rincian = [waktuSelesai ? `${status} ${waktu(tiket.closed_at)}` : status, tiket.location]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <li>
       <Link className="kartu" to={`/tiket/${tiket.id}`} state={keadaan}>
