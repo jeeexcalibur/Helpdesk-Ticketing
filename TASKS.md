@@ -56,7 +56,7 @@ Cek: test `rekap.js` dan `csv.js` lolos, CSV terbuka rapi di Excel, ZIP berisi d
 ## Tahap 5: demo portfolio
 - [x] Mode demo tanpa server (`SPEC.md` bagian 11), pilihan pemilik pada 22 Desember 2026
 - [x] Data karangan untuk demo
-- [ ] **[PEMILIK]** Project Cloudflare Pages kedua dengan `VITE_DEMO=1`, dan alamatnya
+- [x] **[PEMILIK]** Project Cloudflare Pages kedua dengan `VITE_DEMO=1`, dan alamatnya
 
 Cek: tidak ada satu pun data kerja asli.
 
