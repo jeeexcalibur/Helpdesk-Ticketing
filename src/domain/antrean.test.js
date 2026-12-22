@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keadaanKirim } from './antrean.js'
+import { keadaanKirim, tiketTampil } from './antrean.js'
 
 describe('keadaanKirim', () => {
   it('kosong kalau antrean kosong', () => {
@@ -32,5 +32,19 @@ describe('keadaanKirim', () => {
       { jenis: 'simpan_kategori', kategoriId: 'l', galat: 'nama kembar' },
     ])
     expect(antre.size + gagal.size).toBe(0)
+  })
+})
+
+describe('tiketTampil', () => {
+  const terhapus = { id: 'a', deleted_at: '2026-12-01T00:00:00Z' }
+
+  it('menampilkan tiket biasa, termasuk yang disimpan sebelum ada kolom deleted_at', () => {
+    expect(tiketTampil({ id: 'a', deleted_at: null }, new Set())).toBe(true)
+    expect(tiketTampil({ id: 'a' }, new Set())).toBe(true)
+  })
+
+  it('menyembunyikan tiket terhapus, kecuali penghapusannya ditolak server', () => {
+    expect(tiketTampil(terhapus, new Set(['b']))).toBe(false)
+    expect(tiketTampil(terhapus, new Set(['a']))).toBe(true)
   })
 })

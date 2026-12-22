@@ -1,5 +1,5 @@
 import { strToU8, Zip, ZipDeflate, ZipPassThrough } from 'fflate'
-import { berkasFoto, fotoAktif, namaBackup, susunData } from '../domain/backup.js'
+import { berkasFoto, fotoAktif, namaBackup, susunData, tiketAktif } from '../domain/backup.js'
 import { bacaPotret } from './db.js'
 import { ambilIsiFoto, FotoTidakAda } from './foto.js'
 import { tarikTerbaru } from './sync.js'
@@ -35,7 +35,7 @@ async function kumpulkanFoto(potret, zip, batal, onKemajuan) {
     potret.outbox.filter((op) => op.jenis === 'unggah_foto').map((op) => op.fotoId),
   )
   // Foto yang ada di perangkat didahulukan, karena unduhan dihentikan kalau sinyal benar-benar putus.
-  const antrean = fotoAktif(potret.attachments).sort(
+  const antrean = fotoAktif(potret.attachments, potret.tickets).sort(
     (a, b) => diPerangkat.has(b.id) - diPerangkat.has(a.id),
   )
   const total = antrean.length
@@ -93,7 +93,7 @@ export async function buatBackup(batal, onKemajuan) {
     nama: namaBackup(waktu, data.lengkap),
     lengkap: data.lengkap,
     dataTerbaru,
-    tiket: potret.tickets.length,
+    tiket: tiketAktif(potret.tickets).length,
     foto: { total, ikut: berkas.size, hilang, gagal: tidakIkut.length - hilang },
     belumTerkirim: data.perubahan_belum_terkirim,
   }

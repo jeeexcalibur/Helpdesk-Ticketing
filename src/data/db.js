@@ -1,5 +1,5 @@
 import { deleteDB, openDB } from 'idb'
-import { keadaanKirim } from '../domain/antrean.js'
+import { keadaanKirim, tiketTampil } from '../domain/antrean.js'
 import { BATAS_HARI_AWAL } from '../domain/nggantung.js'
 import { pindahStatus } from '../domain/status.js'
 
@@ -64,10 +64,20 @@ export async function hapusDb() {
   namaDb = null
 }
 
-export const bacaTiket = () => db.getAll('tickets')
-export const bacaSatuTiket = async (id) => (await db.get('tickets', id)) ?? null
 export const bacaKategori = () => db.getAll('categories')
 export const bacaOutbox = () => db.getAll('outbox')
+
+export async function bacaTiket() {
+  const [tiket, outbox] = await Promise.all([db.getAll('tickets'), bacaOutbox()])
+  const { gagal } = keadaanKirim(outbox)
+  return tiket.filter((t) => tiketTampil(t, gagal))
+}
+
+export async function bacaSatuTiket(id) {
+  const [tiket, outbox] = await Promise.all([db.get('tickets', id), bacaOutbox()])
+  return tiket && tiketTampil(tiket, keadaanKirim(outbox).gagal) ? tiket : null
+}
+
 export const bacaFotoLokal = (id) => db.get('foto_lokal', id)
 export const jumlahAntrean = () => db.count('outbox')
 export const pernahDitarik = async () => Boolean(await db.get('meta', 'pernah_ditarik'))
@@ -100,7 +110,8 @@ export async function bacaDetail(id) {
     db.getAllFromIndex('attachments', 'ticket_id', id),
     db.getAll('outbox'),
   ])
-  if (!tiket) return null
+  const kirim = keadaanKirim(outbox)
+  if (!tiket || !tiketTampil(tiket, kirim.gagal)) return null
   const kategori = tiket.category_id ? await db.get('categories', tiket.category_id) : null
   riwayat.sort((a, b) => Date.parse(b.changed_at) - Date.parse(a.changed_at))
 
@@ -116,7 +127,7 @@ export async function bacaDetail(id) {
       gagal: Boolean(unggahan.get(f.id)?.galat),
     }))
   const galat = outbox.find((op) => op.tiketId === id && op.galat)?.galat ?? null
-  return { tiket, riwayat, kategori, foto, galat, antre: keadaanKirim(outbox).antre.has(id) }
+  return { tiket, riwayat, kategori, foto, galat, antre: kirim.antre.has(id) }
 }
 
 export async function bacaRekap() {
@@ -209,6 +220,44 @@ export async function ubahStatus(id, status) {
   }
   await tx.done
   if (perubahan) antreanBertambah()
+}
+
+// Tiket yang pembuatannya ditolak tidak pernah ada di server, jadi cukup dibuang dari perangkat.
+async function buangTiketLokal(tx, id) {
+  for (const nama of ['status_history', 'attachments']) {
+    const toko = tx.objectStore(nama)
+    for (const kunci of await toko.index('ticket_id').getAllKeys(id)) {
+      toko.delete(kunci)
+      if (nama === 'attachments') tx.objectStore('foto_lokal').delete(kunci)
+    }
+  }
+  tx.objectStore('tickets').delete(id)
+}
+
+export async function hapusTiket(id) {
+  const tx = db.transaction(
+    ['tickets', 'status_history', 'attachments', 'foto_lokal', 'outbox'],
+    'readwrite',
+  )
+  const outbox = tx.objectStore('outbox')
+  const tiket = await tx.objectStore('tickets').get(id)
+  const antrean = (await outbox.getAll()).filter((op) => op.tiketId === id)
+  const ditolak = antrean.filter((op) => op.galat)
+  if (tiket && ditolak.some((op) => op.jenis === 'buat_tiket')) {
+    antrean.forEach((op) => outbox.delete(op.urut))
+    await buangTiketLokal(tx, id)
+  } else if (tiket && (!tiket.deleted_at || ditolak.length > 0)) {
+    // Perubahan yang ditolak menahan antrean di belakangnya, termasuk penghapusan ini.
+    for (const op of ditolak) {
+      outbox.delete(op.urut)
+      if (op.jenis === 'unggah_foto') tx.objectStore('foto_lokal').delete(op.fotoId)
+    }
+    const deleted_at = new Date().toISOString()
+    tx.objectStore('tickets').put({ ...tiket, deleted_at })
+    outbox.add({ jenis: 'ubah_tiket', tiketId: id, isi: { deleted_at } })
+  }
+  await tx.done
+  antreanBertambah()
 }
 
 export async function tambahFoto(tiketId, blob) {

@@ -603,6 +603,10 @@ input[aria-invalid='true'] {
   gap: 12px;
 }
 
+.hapus-tiket {
+  margin-top: 28px;
+}
+
 .teks-bebas {
   white-space: pre-wrap;
 }

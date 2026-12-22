@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { berkasFoto, fotoAktif, namaBackup, susunData, tulisUkuran } from './backup.js'
+import { berkasFoto, fotoAktif, namaBackup, susunData, tiketAktif, tulisUkuran } from './backup.js'
 
 beforeAll(() => {
   process.env.TZ = 'Asia/Makassar'
@@ -39,8 +39,16 @@ describe('nama file', () => {
   })
 })
 
-it('foto yang sudah dihapus tidak dihitung', () => {
-  expect(fotoAktif([{ id: 'a', deleted_at: null }, { id: 'b', deleted_at: '2026-12-01' }])).toHaveLength(1)
+it('foto dan tiket yang sudah dihapus tidak dihitung', () => {
+  const tiket = [{ id: 't1', deleted_at: null }, { id: 't2', deleted_at: '2026-12-01' }, { id: 't3' }]
+  const foto = [
+    { id: 'a', ticket_id: 't1', deleted_at: null },
+    { id: 'b', ticket_id: 't1', deleted_at: '2026-12-01' },
+    { id: 'c', ticket_id: 't2', deleted_at: null },
+    { id: 'd', ticket_id: 't3', deleted_at: null },
+  ]
+  expect(tiketAktif(tiket).map((t) => t.id)).toEqual(['t1', 't3'])
+  expect(fotoAktif(foto, tiket).map((f) => f.id)).toEqual(['a', 'd'])
 })
 
 it('ukuran ditulis dalam KB atau MB', () => {

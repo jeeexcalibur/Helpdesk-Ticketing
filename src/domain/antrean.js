@@ -8,3 +8,6 @@ export function keadaanKirim(outbox) {
   for (const id of gagal) antre.delete(id)
   return { gagal, antre }
 }
+
+// Tiket terhapus muncul lagi kalau server menolaknya, karena di server tiket itu masih ada.
+export const tiketTampil = (tiket, gagal) => !tiket.deleted_at || gagal.has(tiket.id)

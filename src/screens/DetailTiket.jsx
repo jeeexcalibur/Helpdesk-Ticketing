@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FotoTiket from '../components/FotoTiket.jsx'
+import HapusTiket from '../components/HapusTiket.jsx'
 import StatusSync from '../components/StatusSync.jsx'
 import { useJudul } from '../components/useJudul.js'
 import { waktu } from '../components/waktu.js'
@@ -85,7 +86,7 @@ function bukaDaftar(e) {
   e.currentTarget.showPicker?.()
 }
 
-function Isi({ detail }) {
+function Isi({ detail, onTerhapus }) {
   const { tiket, riwayat, kategori, foto, galat, antre } = detail
   const [galatStatus, setGalatStatus] = useState(false)
   useJudul(tiket.title)
@@ -193,6 +194,8 @@ function Isi({ detail }) {
           </section>
         </div>
       </div>
+
+      <HapusTiket tiketId={tiket.id} onTerhapus={onTerhapus} />
     </>
   )
 }
@@ -201,11 +204,13 @@ export default function DetailTiket() {
   const { id } = useParams()
   const { state } = useLocation()
   const { data, galat } = useData(bacaDetail, id)
+  const navigate = useNavigate()
+  const asal = state?.saringan ? '/cari' : (state?.asal ?? '/')
 
   return (
     <div className="halaman">
       <header className="kepala-kecil">
-        <Link className="tombol" to={state?.saringan ? '/cari' : (state?.asal ?? '/')} state={state}>
+        <Link className="tombol" to={asal} state={state}>
           Kembali
         </Link>
         {data && (
@@ -226,11 +231,18 @@ export default function DetailTiket() {
           <>
             <h1>Tiket tidak ada di perangkat ini</h1>
             <p className="keterangan">
-              Kalau tiketnya dibuat di perangkat lain, tunggu sampai sinkron selesai.
+              Mungkin sudah dihapus. Kalau baru dibuat di perangkat lain, tunggu sampai sinkron
+              selesai.
             </p>
           </>
         )}
-        {data && <Isi key={data.tiket.id} detail={data} />}
+        {data && (
+          <Isi
+            key={data.tiket.id}
+            detail={data}
+            onTerhapus={() => navigate(asal, { state, replace: true })}
+          />
+        )}
       </main>
     </div>
   )

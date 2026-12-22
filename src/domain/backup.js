@@ -1,7 +1,12 @@
 import { kunciTanggal } from './rekap.js'
 import { nomorTiket } from './status.js'
 
-export const fotoAktif = (lampiran) => lampiran.filter((f) => !f.deleted_at)
+export const tiketAktif = (tiket) => tiket.filter((t) => !t.deleted_at)
+
+export function fotoAktif(lampiran, tiket) {
+  const terhapus = new Set(tiket.filter((t) => t.deleted_at).map((t) => t.id))
+  return lampiran.filter((f) => !f.deleted_at && !terhapus.has(f.ticket_id))
+}
 
 export function berkasFoto(foto, tiket) {
   const map = tiket?.seq == null ? `belum-sinkron-${foto.ticket_id}` : nomorTiket(tiket.seq)

@@ -31,6 +31,7 @@ Multi-user, pelapor mengisi sendiri, integrasi WhatsApp, fitur AI, SLA otomatis,
 | F8 | Offline | Tiket dan foto tersimpan di perangkat lalu terkirim saat online, tanpa dobel |
 | F9 | Export | CSV per rentang tanggal, dan backup lengkap termasuk foto |
 | F10 | Kategori | Bisa ditambah, diubah, dan diarsipkan |
+| F11 | Hapus tiket | Dengan konfirmasi. Untuk tiket percobaan, dobel, atau salah input |
 
 ## Alur utama
 1. Keluhan masuk, buka app, ketik judul, simpan.

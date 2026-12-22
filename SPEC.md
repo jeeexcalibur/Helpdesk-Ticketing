@@ -34,6 +34,7 @@ src/
   domain/       status.js, rekap.js, csv.js, foto.js (logika murni, dites)
   styles/       tokens.css
 supabase/migrations/001_init.sql
+supabase/migrations/002_hapus_tiket.sql
 ```
 
 ## 3. Layar
@@ -166,6 +167,8 @@ create policy bukti_milik_sendiri on storage.objects for all to authenticated
   with check (bucket_id = 'bukti' and (storage.foldername(name))[1] = (select auth.uid())::text);
 ```
 
+`002_hapus_tiket.sql` menambah kolom `deleted_at timestamptz` ke `tickets`.
+
 Path foto: `{owner_id}/{ticket_id}/{attachment_id}.jpg`.
 
 Kategori awal diisi app saat login pertama, kalau tabel `categories` masih kosong di server.
@@ -183,6 +186,8 @@ Foto dikirim paling akhir, setelah tarikan, supaya unggahan lambat tidak menahan
 **Kapan jalan:** app dibuka, event `online`, app kembali ke depan, dan setelah simpan.
 
 **Bentrok** (HP dan laptop mengubah field yang sama): yang terkirim terakhir menang.
+
+**Hapus tiket:** `deleted_at` diisi lewat `ubah_tiket`, barisnya tetap ada di server supaya bisa dipulihkan dari dashboard. Tiketnya disembunyikan dari semua layar, rekap, dan CSV. Kalau server menolak, tiketnya muncul lagi dengan "Gagal kirim". Tiket yang pembuatannya ditolak server langsung dibuang dari perangkat.
 
 Data lokal dihapus saat keluar. Kalau outbox masih berisi, minta konfirmasi dulu.
 
@@ -203,7 +208,7 @@ Rentang tanggal CSV terisi sesuai bulan yang dipilih dan bisa diubah. Isinya tik
 
 **CSV:** UTF-8 dengan BOM supaya rapi di Excel. Kolom: nomor, dibuat, selesai, judul, kategori, lokasi, pelapor, prioritas, status, catatan, solusi. Nilai yang diawali `=`, `+`, `-`, atau `@` diberi awalan `'` supaya tidak dijalankan sebagai rumus.
 
-**Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`, satu subfolder per nomor tiket. App menarik data terbaru dulu, lalu mengunduh foto yang tidak ada di perangkat. Perubahan yang belum terkirim ikut masuk. Kalau tarikan gagal atau ada foto yang tidak ikut, backup tetap bisa disimpan, tapi layar, nama file, dan `data.json` menyebutnya belum lengkap. Pemulihan otomatis tidak termasuk v1.
+**Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`, satu subfolder per nomor tiket. App menarik data terbaru dulu, lalu mengunduh foto yang tidak ada di perangkat. Perubahan yang belum terkirim ikut masuk. Tiket terhapus tetap tercatat di `data.json` dengan `deleted_at`, tanpa fotonya. Kalau tarikan gagal atau ada foto yang tidak ikut, backup tetap bisa disimpan, tapi layar, nama file, dan `data.json` menyebutnya belum lengkap. Pemulihan otomatis tidak termasuk v1.
 
 ## 9. PWA
 Manifest dengan nama "Ticket'in", warna tema `#2B41DD`, dan `display: standalone`. Ikon: keycap putih berhuruf "T" di atas warna header. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.
