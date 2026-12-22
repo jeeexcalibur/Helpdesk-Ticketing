@@ -35,6 +35,7 @@ src/
   styles/       tokens.css
 supabase/migrations/001_init.sql
 supabase/migrations/002_hapus_tiket.sql
+supabase/migrations/003_nomor_bulanan.sql
 ```
 
 ## 3. Layar
@@ -71,7 +72,7 @@ State yang wajib ada di layar berdata:
 
 **Nggantung:** status bukan `selesai` dan umur sejak `created_at` lebih dari N hari. N default 3, disimpan di perangkat.
 
-**Nomor tiket:** `seq` diisi server, tampil sebagai `T-0042`. Sebelum sinkron tampil "Belum sinkron". Tiket bernomor yang perubahannya masih antre juga diberi tanda itu di samping nomornya. Nomor boleh lompat setelah pengiriman ulang.
+**Nomor tiket:** `code` diisi server, misalnya `DES26-001`: bulan dan tahun tiket dibuat (WITA), lalu urutan yang mulai lagi dari 001 tiap bulan. Papan tombol hanya menampilkan urutannya. Sebelum sinkron tampil "Belum sinkron". Tiket bernomor yang perubahannya masih antre juga diberi tanda itu di samping nomornya. Nomor tiket yang dihapus tidak dipakai lagi.
 
 **Catat kejadian:** id semua baris berupa UUID buatan perangkat (`crypto.randomUUID()`), jadi kirim ulang tidak membuat data dobel.
 
@@ -167,7 +168,7 @@ create policy bukti_milik_sendiri on storage.objects for all to authenticated
   with check (bucket_id = 'bukti' and (storage.foldername(name))[1] = (select auth.uid())::text);
 ```
 
-`002_hapus_tiket.sql` menambah kolom `deleted_at timestamptz` ke `tickets`.
+`002_hapus_tiket.sql` menambah kolom `deleted_at timestamptz` ke `tickets`. `003_nomor_bulanan.sql` menambah kolom `code` yang diisi trigger, dan menomori tiket lama menurut bulannya. `seq` tidak ditampilkan lagi.
 
 Path foto: `{owner_id}/{ticket_id}/{attachment_id}.jpg`.
 

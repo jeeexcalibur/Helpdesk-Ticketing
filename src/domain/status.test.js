@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STATUS, labelStatus, nomorTiket, pindahStatus, terbuka, urutkanBeranda } from './status.js'
+import { STATUS, labelStatus, nomorTiket, pindahStatus, terbuka, urutanTiket, urutkanBeranda } from './status.js'
 
 const waktu = '2026-12-22T02:00:00.000Z'
 
@@ -70,10 +70,15 @@ describe('urutkanBeranda', () => {
 
 describe('teks', () => {
   it('memformat nomor tiket', () => {
-    expect(nomorTiket(42)).toBe('T-0042')
-    expect(nomorTiket(12345)).toBe('T-12345')
-    expect(nomorTiket(null)).toBe('Belum sinkron')
-    expect(nomorTiket(undefined)).toBe('Belum sinkron')
+    expect(nomorTiket({ code: 'DES26-001' })).toBe('DES26-001')
+    expect(nomorTiket({ code: null })).toBe('Belum sinkron')
+    expect(nomorTiket({})).toBe('Belum sinkron')
+  })
+
+  it('menampilkan urutan di bulannya tanpa nol di depan', () => {
+    expect(urutanTiket({ code: 'DES26-001' })).toBe('1')
+    expect(urutanTiket({ code: 'MEI27-1001' })).toBe('1001')
+    expect(urutanTiket({ code: null })).toBe('')
   })
 
   it('memberi label status', () => {

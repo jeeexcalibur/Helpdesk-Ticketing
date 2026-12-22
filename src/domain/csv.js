@@ -11,7 +11,7 @@ function waktuLokal(iso) {
 }
 
 const KOLOM = [
-  ['nomor', (t) => nomorTiket(t.seq)],
+  ['nomor', nomorTiket],
   ['dibuat', (t) => waktuLokal(t.created_at)],
   ['selesai', (t) => waktuLokal(t.closed_at)],
   ['judul', (t) => t.title],

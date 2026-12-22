@@ -39,6 +39,7 @@ export function urutkanBeranda(daftar) {
     .sort((a, b) => tinggi(a) - tinggi(b) || Date.parse(b.created_at) - Date.parse(a.created_at))
 }
 
-export function nomorTiket(seq) {
-  return seq == null ? 'Belum sinkron' : `T-${String(seq).padStart(4, '0')}`
-}
+export const nomorTiket = (tiket) => tiket.code ?? 'Belum sinkron'
+
+// Tombol papan terlalu sempit untuk nomor lengkap, jadi hanya urutan di bulannya yang tampil.
+export const urutanTiket = (tiket) => (tiket.code ? String(Number(tiket.code.split('-')[1])) : '')

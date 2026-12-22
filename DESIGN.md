@@ -28,7 +28,7 @@ Warna keycap berisi tiket di papan 3D: putih untuk Baru, #8FE3FF untuk Dikerjaka
 M PLUS Rounded 1c (500, 700, 900): sudutnya bulat seperti huruf di keycap. File font disertakan di app supaya tampil walau offline.
 
 ## Motif
-- Papan tombol 3D di header beranda. Satu tiket terbuka adalah satu tombol yang menonjol dengan nomor tiketnya, paling banyak 12 tombol. Jumlah lengkapnya ada di angka besar dan daftar.
+- Papan tombol 3D di header beranda. Satu tiket terbuka adalah satu tombol yang menonjol dengan nomor urut tiketnya di bulan itu, paling banyak 12 tombol. Jumlah lengkapnya ada di angka besar dan daftar.
 - Kartu dan tombol punya tepi bawah tebal, lalu turun saat ditekan. Pilihan yang aktif tetap turun, seperti tombol yang sedang ditekan.
 
 - Dua belas tombol papan berisi 12 huruf yang dibutuhkan untuk mengetik "Ticketin" dan "Nurumadesu". Susunannya mengikuti QWERTY supaya ketikannya melompat, tidak urut dari kiri atas. Tombol berisi tiket menampilkan nomornya besar di tengah dan hurufnya kecil di pojok, seperti keyboard asli.

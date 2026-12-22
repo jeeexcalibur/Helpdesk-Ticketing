@@ -21,6 +21,7 @@ import {
 } from 'three'
 import { JUMLAH_TOMBOL, aturTombol } from '../domain/keypad.js'
 import { TUTS } from '../domain/ketikan.js'
+import { urutanTiket } from '../domain/status.js'
 import { bolehBergerak } from './gerakan.js'
 import { dengarkan, tundaKetikan } from './ketik.js'
 import { WARNA_KETIK } from './warnaKetik.js'
@@ -428,7 +429,7 @@ function buatPapan() {
     const isiBaru = new Map(
       daftar.map((t) => [
         t.id,
-        { id: t.id, status: t.status, angka: String(t.seq ?? ''), tinggi: t.priority === 'tinggi' },
+        { id: t.id, status: t.status, angka: urutanTiket(t), tinggi: t.priority === 'tinggi' },
       ]),
     )
     ids = aturTombol(ids, [...isiBaru.keys()])

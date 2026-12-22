@@ -19,9 +19,9 @@ export default function KartuTiket({
     <li>
       <Link className="kartu" to={`/tiket/${tiket.id}`} state={keadaan}>
         <span className="baris-atas">
-          <span className="nomor">{nomorTiket(tiket.seq)}</span>
+          <span className="nomor">{nomorTiket(tiket)}</span>
           {kirim.gagal.has(tiket.id) && <span className="teks-bahaya">Gagal kirim</span>}
-          {tiket.seq != null && kirim.antre.has(tiket.id) && <span>Belum sinkron</span>}
+          {tiket.code && kirim.antre.has(tiket.id) && <span>Belum sinkron</span>}
           {tiket.priority === 'tinggi' && <span className="teks-bahaya">Prioritas tinggi</span>}
         </span>
         <span className="judul-kartu">{tiket.title}</span>

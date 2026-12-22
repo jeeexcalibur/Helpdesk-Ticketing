@@ -10,7 +10,7 @@ const potret = { tickets: [], categories: [], status_history: [], attachments: [
 
 describe('susunData', () => {
   const susun = (lain) =>
-    susunData({ potret, berkas: new Map([['f1', 'foto/T-0001/f1.jpg']]), tidakIkut: [], dataTerbaru: true, waktu, ...lain })
+    susunData({ potret, berkas: new Map([['f1', 'foto/DES26-001/f1.jpg']]), tidakIkut: [], dataTerbaru: true, waktu, ...lain })
 
   it('menandai lengkap hanya kalau data terbaru dan semua foto ikut', () => {
     expect(susun().lengkap).toBe(true)
@@ -22,7 +22,7 @@ describe('susunData', () => {
     const data = susun()
     expect(Object.keys(data.tabel)).toEqual(['categories', 'tickets', 'status_history', 'attachments'])
     expect(data.perubahan_belum_terkirim).toBe(2)
-    expect(data.berkas_foto).toEqual({ f1: 'foto/T-0001/f1.jpg' })
+    expect(data.berkas_foto).toEqual({ f1: 'foto/DES26-001/f1.jpg' })
   })
 })
 
@@ -34,8 +34,8 @@ describe('nama file', () => {
 
   it('mengelompokkan foto per nomor tiket', () => {
     const foto = { id: 'f1', ticket_id: 't1' }
-    expect(berkasFoto(foto, { seq: 7 })).toBe('foto/T-0007/f1.jpg')
-    expect(berkasFoto(foto, { seq: null })).toBe('foto/belum-sinkron-t1/f1.jpg')
+    expect(berkasFoto(foto, { code: 'DES26-007' })).toBe('foto/DES26-007/f1.jpg')
+    expect(berkasFoto(foto, { code: null })).toBe('foto/belum-sinkron-t1/f1.jpg')
   })
 })
 

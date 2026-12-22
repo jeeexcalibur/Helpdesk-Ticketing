@@ -7,7 +7,7 @@ beforeAll(() => {
 
 const kategori = [{ id: 'k1', name: 'Printer/Scanner', archived: true }]
 const tiket = {
-  seq: 42,
+  code: 'DES26-042',
   title: 'Printer macet',
   note: '',
   solution: '',
@@ -49,13 +49,13 @@ describe('buatCsv', () => {
   it('menulis waktu perangkat, nama kategori arsip, dan label', () => {
     const baris = buatCsv([tiket], kategori).split('\r\n')
     expect(baris[1]).toBe(
-      'T-0042,2026-12-22 00:05,2026-12-22 09:30,Printer macet,Printer/Scanner,Lantai 2,,Tinggi,Selesai,,',
+      'DES26-042,2026-12-22 00:05,2026-12-22 09:30,Printer macet,Printer/Scanner,Lantai 2,,Tinggi,Selesai,,',
     )
     expect(baris).toHaveLength(3)
   })
 
   it('mengosongkan yang memang belum ada', () => {
-    const terbuka = { ...tiket, seq: null, closed_at: null, category_id: null, status: 'baru' }
+    const terbuka = { ...tiket, code: null, closed_at: null, category_id: null, status: 'baru' }
     expect(buatCsv([terbuka], kategori).split('\r\n')[1]).toBe(
       'Belum sinkron,2026-12-22 00:05,,Printer macet,,Lantai 2,,Tinggi,Baru,,',
     )

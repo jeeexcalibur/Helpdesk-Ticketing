@@ -9,7 +9,7 @@ export function fotoAktif(lampiran, tiket) {
 }
 
 export function berkasFoto(foto, tiket) {
-  const map = tiket?.seq == null ? `belum-sinkron-${foto.ticket_id}` : nomorTiket(tiket.seq)
+  const map = tiket?.code ? nomorTiket(tiket) : `belum-sinkron-${foto.ticket_id}`
   return `foto/${map}/${foto.id}.jpg`
 }
 

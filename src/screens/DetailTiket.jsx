@@ -114,8 +114,8 @@ function Isi({ detail, onTerhapus }) {
     <>
       <div className="judul-detail">
         <p className="nomor">
-          {nomorTiket(tiket.seq)}
-          {tiket.seq != null && antre && ' · Belum sinkron'}
+          {nomorTiket(tiket)}
+          {tiket.code && antre && ' · Belum sinkron'}
         </p>
         <h1>{tiket.title}</h1>
       </div>

@@ -176,7 +176,7 @@ export async function buatTiket(isian) {
   const riwayat = barisRiwayat(tiket.id, 'baru', waktu)
 
   const tx = db.transaction(['tickets', 'status_history', 'outbox'], 'readwrite')
-  tx.objectStore('tickets').add({ ...tiket, seq: null })
+  tx.objectStore('tickets').add({ ...tiket, code: null })
   tx.objectStore('status_history').add(riwayat)
   tx.objectStore('outbox').add({ jenis: 'buat_tiket', tiketId: tiket.id, isi: tiket })
   tx.objectStore('outbox').add({ jenis: 'catat_status', tiketId: tiket.id, isi: riwayat })
