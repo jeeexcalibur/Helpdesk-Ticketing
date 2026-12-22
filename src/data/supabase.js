@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { buatServerDemo } from '../demo/server.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const kunci = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -15,10 +16,12 @@ function ambilDenganBatas(alamat, opsi = {}) {
   return fetch(alamat, { ...opsi, signal })
 }
 
-export const supabase =
+const buatKlien = () =>
   url && kunci
     ? createClient(url, kunci, {
         auth: { storageKey: 'tiket-sesi' },
         global: { fetch: ambilDenganBatas },
       })
     : null
+
+export const supabase = __DEMO__ ? buatServerDemo() : buatKlien()

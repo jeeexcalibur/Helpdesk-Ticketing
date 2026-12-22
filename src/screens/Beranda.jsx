@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useSesi } from '../app/sesi.jsx'
+import InfoDemo from '../components/InfoDemo.jsx'
 import KartuTiket from '../components/KartuTiket.jsx'
 import Keypad from '../components/Keypad.jsx'
 import LatarTombol from '../components/LatarTombol.jsx'
@@ -78,6 +79,7 @@ export default function Beranda() {
       </header>
 
       <main className="isi">
+        {__DEMO__ && <InfoDemo />}
         <StatusSync />
         {galat && (
           <p className="galat" role="alert">

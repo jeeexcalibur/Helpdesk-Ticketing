@@ -66,7 +66,7 @@ Batas paket gratis Supabase (dicek 22 Desember 2026, https://supabase.com/pricin
 - Row Level Security di semua tabel, bucket foto privat, akses lewat signed URL.
 - Tidak menyimpan password, PIN, token, atau data nasabah di tiket. Form memberi peringatan singkat soal ini.
 - Izin atasan atau IT security sudah ada menurut pemilik. Pastikan mencakup penyimpanan di cloud pihak ketiga, simpan bukti tertulisnya.
-- Demo portfolio memakai project dan data terpisah, semuanya karangan.
+- Demo portfolio memakai deploy terpisah tanpa Supabase. Datanya karangan dan hanya tersimpan di browser pengunjung.
 
 ## Urutan pengerjaan
 1. Login, catat, daftar, detail, status (bisa langsung dipakai)

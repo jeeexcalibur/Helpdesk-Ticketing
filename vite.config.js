@@ -2,7 +2,12 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Build demo tidak memakai Supabase sama sekali, lihat src/demo.
+const DEMO = process.env.VITE_DEMO === '1'
+const NAMA = DEMO ? "Ticket'in Demo" : "Ticket'in"
+
 export default defineConfig({
+  define: { __DEMO__: JSON.stringify(DEMO) },
   plugins: [
     react(),
     VitePWA({
@@ -11,8 +16,8 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         id: '/',
-        name: "Ticket'in",
-        short_name: "Ticket'in",
+        name: NAMA,
+        short_name: NAMA,
         description: 'Catatan tiket pribadi untuk kerjaan IT support.',
         lang: 'id',
         start_url: '/',

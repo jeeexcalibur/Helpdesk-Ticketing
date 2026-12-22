@@ -219,3 +219,8 @@ Manifest dengan nama "Ticket'in", warna tema `#2B41DD`, dan `display: standalone
 - Frontend hanya memegang URL project dan anon/publishable key.
 - Form catatan menampilkan: "Jangan tulis password, PIN, atau data nasabah."
 - Tanpa analytics dan tanpa layanan pihak ketiga selain Supabase dan hosting.
+
+## 11. Demo
+Build dengan `VITE_DEMO=1` tidak memakai Supabase. `src/demo/server.js` menjawab seperti klien Supabase dari IndexedDB browser pengunjung, jadi antrean, sinkron, dan nomor bulanan memakai kode yang sama dengan app asli. Pengunjung langsung masuk ke beranda, menu "Keluar" tidak ada, dan ada tombol untuk mengulang dari awal.
+
+Tiket contoh ada di `src/demo/contoh.js`. Waktunya dihitung dari saat demo pertama dibuka. Kolom baru di skema harus ikut ditambahkan di sana dan di `server.js`.

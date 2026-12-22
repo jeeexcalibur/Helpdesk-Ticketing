@@ -58,7 +58,7 @@ export function PenyediaSesi({ children }) {
         hentikanSync.current = mulaiSync(db, akhiriSesi)
         setDbSiap(true)
         // Tanpa ini browser boleh menghapus antrean saat penyimpanan perangkat penuh.
-        navigator.storage?.persist?.()
+        if (!__DEMO__) navigator.storage?.persist?.()
       },
       (galat) => {
         console.error(galat)

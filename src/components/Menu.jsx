@@ -60,9 +60,11 @@ export default function Menu() {
         <Link className="tombol" to="/pengaturan">
           Pengaturan
         </Link>
-        <button type="button" className="tombol" onClick={mintaKeluar}>
-          Keluar
-        </button>
+        {!__DEMO__ && (
+          <button type="button" className="tombol" onClick={mintaKeluar}>
+            Keluar
+          </button>
+        )}
       </div>
       <dialog
         ref={dialog}
