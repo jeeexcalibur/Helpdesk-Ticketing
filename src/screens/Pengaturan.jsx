@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PILIHAN_ANIMASI, bacaAnimasi, perangkatMengurangi, simpanAnimasi } from '../app/gerakan.js'
 import Backup from '../components/Backup.jsx'
 import StatusSync from '../components/StatusSync.jsx'
 import { useJudul } from '../components/useJudul.js'
@@ -26,6 +27,47 @@ async function ambilPengaturan() {
   ])
   const galat = new Map(outbox.filter((op) => op.kategoriId && op.galat).map((op) => [op.kategoriId, op.galat]))
   return { batasHari, kategori: urutkanKategori(kategori), galat, ditarik }
+}
+
+function Animasi() {
+  const [nilai, setNilai] = useState(bacaAnimasi)
+  const [gagal, setGagal] = useState(false)
+
+  function pilih(e) {
+    try {
+      simpanAnimasi(e.target.value)
+      setNilai(e.target.value)
+      setGagal(false)
+    } catch (sebab) {
+      console.error(sebab)
+      setGagal(true)
+    }
+  }
+
+  return (
+    <div className="kolom">
+      <label className="label" htmlFor="animasi">
+        Gerakan di app
+      </label>
+      <select id="animasi" value={nilai} onChange={pilih} aria-describedby="petunjuk-animasi">
+        {PILIHAN_ANIMASI.map((p) => (
+          <option key={p.nilai} value={p.nilai}>
+            {p.label}
+          </option>
+        ))}
+      </select>
+      <p id="petunjuk-animasi" className="petunjuk">
+        {nilai === 'ikut' && perangkatMengurangi()
+          ? 'Perangkat ini meminta animasi dikurangi, jadi animasi di app mati. Pilih "Selalu nyala" kalau tetap mau melihatnya.'
+          : 'Berlaku di perangkat ini saja.'}
+      </p>
+      {gagal && (
+        <p className="galat" role="alert">
+          {GAGAL_SIMPAN}
+        </p>
+      )}
+    </div>
+  )
 }
 
 function BatasHari({ batasHari }) {
@@ -309,6 +351,10 @@ export default function Pengaturan() {
             <section>
               <h2>Tiket nggantung</h2>
               <BatasHari batasHari={data.batasHari} />
+            </section>
+            <section>
+              <h2>Animasi</h2>
+              <Animasi />
             </section>
             {data.ditarik ? (
               <Kategori kategori={data.kategori} galatKirim={data.galat} />

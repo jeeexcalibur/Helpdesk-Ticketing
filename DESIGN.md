@@ -30,7 +30,7 @@ M PLUS Rounded 1c (500, 700, 900): sudutnya bulat seperti huruf di keycap. File 
 - Kartu dan tombol punya tepi bawah tebal, lalu turun saat ditekan. Pilihan yang aktif tetap turun, seperti tombol yang sedang ditekan.
 
 ## Gerakan
-Setiap gerakan menjawab satu perubahan, tidak ada yang berputar terus.
+Setiap gerakan menjawab sentuhan atau satu perubahan, tidak ada yang berputar terus.
 
 | Kejadian | Gerakan |
 |---|---|
@@ -38,8 +38,12 @@ Setiap gerakan menjawab satu perubahan, tidak ada yang berputar terus.
 | Tiket baru | Tombolnya muncul dari papan, kartunya masuk ke daftar |
 | Status atau nomor berubah | Tombol tertekan sekali, lalu berganti warna atau angka |
 | Daftar berubah urutan | Kartu bergeser ke tempat barunya |
+| Papan disentuh atau digeser jari | Tombol di bawah jari turun, papan condong, lalu getarannya merambat. Tombol kosong ikut bereaksi |
+| Beranda dibuka atau app kembali tampil | Satu gelombang melewati papan |
+| Beranda digulir | Papan miring mengikuti gulir |
+| Pindah layar | Isi layar naik sedikit ke tempatnya |
 
-Perubahan yang dibuat di layar lain dimainkan saat kembali ke beranda. Kalau perangkat meminta gerakan dikurangi, semua langsung ke keadaan akhir. Papan berhenti menggambar saat diam. Papan disembunyikan kalau perangkat tidak mendukung WebGL atau tinggi layar 600px ke bawah.
+Perubahan yang dibuat di layar lain dimainkan saat kembali ke beranda. Kalau perangkat meminta gerakan dikurangi, semua langsung ke keadaan akhir. Pemilik bisa memaksanya nyala atau mati di Pengaturan, per perangkat. Papan berhenti menggambar saat diam. Papan disembunyikan kalau perangkat tidak mendukung WebGL atau tinggi layar 600px ke bawah.
 
 ## Layout HP
 - Header membulat di bawah (radius 28px): papan tombol, jumlah tiket terbuka, jumlah yang lewat batas hari, pencarian.

@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
+import { bolehBergerak } from '../app/gerakan.js'
 
 const BATAS_KARTU_BARU = 3
+const KARTU_PEMBUKA = 6
 const IRAMA = 'cubic-bezier(0.2, 0.9, 0.3, 1.15)'
 
 // Disimpan di luar komponen, supaya perubahan dari layar lain terlihat saat kembali ke beranda.
 let letakTerakhir = null
 let jumlahTerakhir = null
-
-const bolehBergerak = () => matchMedia('(prefers-reduced-motion: no-preference)').matches
 
 export function useGerakDaftar(ids) {
   const daftar = useRef(null)
@@ -18,7 +18,18 @@ export function useGerakDaftar(ids) {
     const letak = new Map([...kartu].map(([id, k]) => [id, { x: k.offsetLeft, y: k.offsetTop }]))
     const lama = letakTerakhir
     letakTerakhir = letak
-    if (!lama || !bolehBergerak()) return
+    if (!bolehBergerak()) return
+    if (!lama) {
+      ;[...kartu.values()].slice(0, KARTU_PEMBUKA).forEach((k, i) => {
+        k.animate([{ transform: 'translateY(48px)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
+          duration: 380,
+          delay: i * 60,
+          easing: IRAMA,
+          fill: 'backwards',
+        })
+      })
+      return
+    }
 
     const jumlahBaru = [...letak.keys()].filter((id) => !lama.has(id)).length
     for (const [id, kini] of letak) {

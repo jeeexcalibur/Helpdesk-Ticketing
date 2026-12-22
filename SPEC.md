@@ -48,7 +48,7 @@ supabase/migrations/001_init.sql
 | `/cari` | Kata kunci, filter status, kategori, prioritas |
 | `/riwayat` | Tiket selesai, yang terakhir ditutup di atas, dikelompokkan per bulan, dengan cuplikan solusi |
 | `/rekap` | Pilih bulan, ringkasan, export CSV |
-| `/pengaturan` | Kategori, batas hari nggantung, backup, keluar |
+| `/pengaturan` | Kategori, batas hari nggantung, animasi, backup, keluar |
 
 `/rekap` dan `/pengaturan` dibuka lewat tombol "Menu" di kanan atas beranda. Tombol ini belum ada di mockup.
 

@@ -62,7 +62,8 @@
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: manipulation;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hitungan {
@@ -799,13 +800,18 @@ button.bingkai-foto:active {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tombol,
-  .tombol-pil,
-  .kartu,
-  .chip {
-    transition:
-      transform 0.09s ease-out,
-      box-shadow 0.09s ease-out;
+[data-gerak='ya'] :is(.tombol, .tombol-pil, .kartu, .chip) {
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out;
+}
+
+[data-gerak='ya'] :is(.isi, .formulir) {
+  animation: layar-masuk 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes layar-masuk {
+  from {
+    transform: translateY(20px);
   }
 }
