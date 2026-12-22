@@ -218,7 +218,7 @@ Manifest dengan nama "Ticket'in", warna tema `#2B41DD`, dan `display: standalone
 - Matikan pendaftaran di Supabase. Akun pemilik dibuat manual di dashboard.
 - Frontend hanya memegang URL project dan anon/publishable key.
 - Form catatan menampilkan: "Jangan tulis password, PIN, atau data nasabah."
-- Tanpa analytics dan tanpa layanan pihak ketiga selain Supabase dan hosting.
+- Kode app tidak memuat analytics, dan layanan pihak ketiganya hanya Supabase dan hosting. Cloudflare bisa menyisipkan skrip statistik kunjungan, diatur dari dashboard-nya.
 
 ## 11. Demo
 Build dengan `VITE_DEMO=1` tidak memakai Supabase. `src/demo/server.js` menjawab seperti klien Supabase dari IndexedDB browser pengunjung, jadi antrean, sinkron, dan nomor bulanan memakai kode yang sama dengan app asli. Pengunjung langsung masuk ke beranda, menu "Keluar" tidak ada, dan ada tombol untuk mengulang dari awal.
