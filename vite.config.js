@@ -11,8 +11,8 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         id: '/',
-        name: 'Tiket IT support',
-        short_name: 'Tiket',
+        name: "Ticket'in",
+        short_name: "Ticket'in",
         description: 'Catatan tiket pribadi untuk kerjaan IT support.',
         lang: 'id',
         start_url: '/',

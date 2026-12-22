@@ -46,7 +46,7 @@ function Penjaga() {
   }
   if (!dbSiap) {
     return (
-      <LayarPesan judul="Tiket saya">
+      <LayarPesan judul="Ticket'in">
         <p role="status">Memuat tiket</p>
       </LayarPesan>
     )

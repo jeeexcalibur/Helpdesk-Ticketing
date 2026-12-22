@@ -1,4 +1,4 @@
-# SPEC: Tiket pribadi IT support
+# SPEC: Ticket'in, tiket pribadi IT support
 
 Turunan dari `PRD.md`. Tampilan mengikuti `DESIGN.md`. Status: draf, 22 Desember 2026.
 
@@ -40,8 +40,8 @@ supabase/migrations/001_init.sql
 
 | Rute | Isi |
 |---|---|
-| `/login` | Email dan password. Tidak ada tombol daftar |
-| `/` | Header: papan tombol 3D (ketuk tombol untuk membuka tiketnya), jumlah tiket terbuka, jumlah nggantung, tombol cari, tombol "Riwayat". Daftar tiket terbuka. Tombol "Tiket baru" |
+| `/login` | Papan tombol 3D, email, dan password. Tidak ada tombol daftar |
+| `/` | Header: papan tombol 3D yang mengetik nama app (ketuk tombol bernomor untuk membuka tiketnya, ada tombol jeda), jumlah tiket terbuka, jumlah nggantung, tombol cari, tombol "Riwayat". Daftar tiket terbuka. Tombol "Tiket baru" |
 | `/baru` | Judul (wajib, fokus otomatis), chip kategori, chip prioritas, lokasi, pelapor, catatan |
 | `/tiket/:id` | Detail, ubah status lewat dropdown, solusi, foto, riwayat status |
 | `/tiket/:id/edit` | Ubah judul, kategori, prioritas, lokasi |
@@ -206,7 +206,7 @@ Rentang tanggal CSV terisi sesuai bulan yang dipilih dan bisa diubah. Isinya tik
 **Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`, satu subfolder per nomor tiket. App menarik data terbaru dulu, lalu mengunduh foto yang tidak ada di perangkat. Perubahan yang belum terkirim ikut masuk. Kalau tarikan gagal atau ada foto yang tidak ikut, backup tetap bisa disimpan, tapi layar, nama file, dan `data.json` menyebutnya belum lengkap. Pemulihan otomatis tidak termasuk v1.
 
 ## 9. PWA
-Manifest dengan nama, warna tema `#2B41DD`, dan `display: standalone`. Ikon: keycap putih berhuruf "T" di atas warna header. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.
+Manifest dengan nama "Ticket'in", warna tema `#2B41DD`, dan `display: standalone`. Ikon: keycap putih berhuruf "T" di atas warna header. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.
 
 ## 10. Keamanan
 - Matikan pendaftaran di Supabase. Akun pemilik dibuat manual di dashboard.

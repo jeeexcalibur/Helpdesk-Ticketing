@@ -25,6 +25,95 @@
   border-radius: 0 0 var(--radius-header) var(--radius-header);
   padding: calc(20px + env(safe-area-inset-top)) 24px 24px;
   color: var(--warna-teks-header);
+  position: relative;
+}
+
+.latar-tombol {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.halaman-kosong .kepala {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.halaman-kosong .isi-kepala {
+  flex: 1;
+  width: 100%;
+}
+
+.halaman-kosong .keypad {
+  flex: 1;
+}
+
+.halaman-kosong .isi {
+  flex: none;
+}
+
+.nama-ketik {
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.kursor {
+  display: none;
+}
+
+[data-gerak='ya'] .kursor {
+  display: inline-block;
+  width: 0.12em;
+  height: 0.95em;
+  margin-left: 0.08em;
+  border-radius: 1em;
+  vertical-align: -0.12em;
+  background: var(--warna-aksen-terang);
+  animation: kursor 1s steps(1) infinite;
+}
+
+@keyframes kursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+.tombol-jeda {
+  width: var(--target-sentuh);
+  height: var(--target-sentuh);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--warna-garis-header);
+  border-radius: var(--radius-kontrol);
+  background: var(--warna-header-dalam);
+  color: var(--warna-teks-header);
+}
+
+.tombol-jeda:hover {
+  border-color: var(--warna-teks-header);
+}
+
+.tombol-jeda:active {
+  background: var(--warna-teks);
+}
+
+.baris-kepala .tombol-jeda {
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+.hanya-pembaca {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .kepala :focus-visible {
@@ -49,8 +138,8 @@
 }
 
 .baris-kepala h1 {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 900;
 }
 
 .keypad {
@@ -713,23 +802,85 @@ button.bingkai-foto:active {
 }
 
 .login {
-  max-width: 480px;
-  margin: 0 auto;
+  position: relative;
+  min-height: 100dvh;
+  padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--warna-header);
 }
 
-.login .kepala {
-  padding-top: calc(72px + env(safe-area-inset-top));
+.login-kepala {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  color: var(--warna-teks-header);
+}
+
+.login .keypad {
+  height: clamp(170px, 32dvh, 300px);
+  margin: 0 -8px 8px;
 }
 
 .login h1 {
-  font-size: 2.75rem;
-  font-weight: 800;
-  line-height: 1;
+  font-size: 3rem;
+  font-weight: 900;
 }
 
-.login .kepala p {
-  margin-top: 12px;
+.login-kepala p {
+  margin-top: 4px;
   color: var(--warna-teks-header-sekunder);
+}
+
+.login .formulir {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 24px 20px 26px;
+  gap: 20px;
+  border-radius: 24px;
+  background: var(--warna-kartu);
+  box-shadow: 0 8px 0 var(--warna-tepi);
+}
+
+.login .tombol-jeda {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: 16px;
+}
+
+.login .tombol-jeda:focus-visible {
+  outline-color: var(--warna-teks-header);
+}
+
+[data-gerak='ya'] .login .formulir {
+  animation: kartu-login 0.6s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+[data-gerak='ya'] .login .galat {
+  animation: geleng 0.4s ease-out;
+}
+
+@keyframes kartu-login {
+  from {
+    transform: translateY(80px);
+    box-shadow: 0 0 0 var(--warna-tepi);
+  }
+}
+
+@keyframes geleng {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
 }
 
 .layar-pesan {
@@ -789,8 +940,43 @@ button.bingkai-foto:active {
   .keypad {
     grid-column: 2;
     grid-row: 2 / span 2;
-    height: 250px;
+    height: 300px;
     margin: -48px 0 -12px;
+  }
+
+  .halaman-kosong .isi-kepala {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+
+  .halaman-kosong .keypad {
+    height: auto;
+    min-height: 300px;
+  }
+}
+
+@media (min-width: 860px) {
+  .login {
+    display: grid;
+    grid-template-columns: minmax(0, 600px) minmax(0, 400px);
+    align-content: center;
+    gap: 72px;
+  }
+
+  .login-kepala {
+    max-width: none;
+  }
+
+  .login .keypad {
+    height: min(52dvh, 460px);
+    margin: 0 0 16px -24px;
+  }
+
+  .login h1 {
+    font-size: 4.5rem;
+  }
+
+  .login-kepala p {
+    font-size: 1.25rem;
   }
 }
 

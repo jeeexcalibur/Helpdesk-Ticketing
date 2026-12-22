@@ -2,8 +2,11 @@ import { Link } from 'react-router-dom'
 import { useSesi } from '../app/sesi.jsx'
 import KartuTiket from '../components/KartuTiket.jsx'
 import Keypad from '../components/Keypad.jsx'
+import LatarTombol from '../components/LatarTombol.jsx'
 import Menu from '../components/Menu.jsx'
+import NamaKetik from '../components/NamaKetik.jsx'
 import StatusSync, { useKeadaanSync } from '../components/StatusSync.jsx'
+import TombolJeda from '../components/TombolJeda.jsx'
 import VersiBaru from '../components/VersiBaru.jsx'
 import { useGerakAngka, useGerakDaftar } from '../components/useGerakDaftar.js'
 import { useJudul } from '../components/useJudul.js'
@@ -13,7 +16,7 @@ import { nggantung } from '../domain/nggantung.js'
 import { terbuka, urutkanBeranda } from '../domain/status.js'
 
 export default function Beranda() {
-  useJudul('Tiket saya')
+  useJudul()
   const { pemilik } = useSesi()
   const { data, galat } = useData(bacaDaftar)
   const keadaan = useKeadaanSync()
@@ -37,11 +40,13 @@ export default function Beranda() {
   const elemenAngka = useGerakAngka(angkaPasti ? jumlah : null)
 
   return (
-    <div className="halaman">
+    <div className={angkaPasti && kosong ? 'halaman halaman-kosong' : 'halaman'}>
       <header className="kepala">
+        <LatarTombol />
         <div className="isi-kepala">
           <div className="baris-kepala">
-            <h1>Tiket saya</h1>
+            <NamaKetik />
+            <TombolJeda />
             <Menu />
           </div>
           <Keypad pemilik={pemilik.id} daftar={angkaPasti ? daftar : null} />

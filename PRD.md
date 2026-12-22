@@ -1,4 +1,4 @@
-# PRD: Tiket pribadi IT support
+# PRD: Ticket'in, tiket pribadi IT support
 
 Tanggal: 22 Desember 2026. Status: draf.
 

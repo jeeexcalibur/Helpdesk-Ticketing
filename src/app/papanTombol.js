@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  Color,
   DirectionalLight,
   ExtrudeGeometry,
   Group,
@@ -19,12 +20,15 @@ import {
   WebGLRenderer,
 } from 'three'
 import { JUMLAH_TOMBOL, aturTombol } from '../domain/keypad.js'
+import { HAPUS, TUTS } from '../domain/ketikan.js'
 import { bolehBergerak } from './gerakan.js'
+import { dengarkan, tundaKetikan } from './ketik.js'
+import { WARNA_KETIK } from './warnaKetik.js'
 
 const KOLOM = 4
 const BARIS = JUMLAH_TOMBOL / KOLOM
 const JARAK = 1.16
-const TERBENAM = -0.42
+const TERBENAM = -0.26
 const LEBAR_PANDANG = 6.4
 const TINGGI_PANDANG = 5.3
 const ARAH_KAMERA = new Vector3(-2.2, 6.2, 5.2).normalize()
@@ -32,12 +36,18 @@ const PUSAT = new Vector3(0.05, -0.1, 0.34)
 const JEDA_TEKAN = 130
 const ASAL_SAPAAN = new Vector3(-3, 0, 2)
 const JARAK_GULIR = 300
+const JEDA_SETELAH_SENTUH = 1800
 
 const WARNA_STATUS = { baru: '#FFFFFF', dikerjakan: '#8FE3FF', menunggu: '#FFD45C' }
 const WARNA_KOSONG = '#3B51E8'
 const WARNA_PAPAN = '#16238F'
 const WARNA_ANGKA = '#141A4A'
 const WARNA_ANGKA_TINGGI = '#B71C2F'
+const WARNA_HURUF = '#C6CEFF'
+const WARNA_TOLAK = '#FF6A52'
+// Mengalikan warna tekstur: putih membiarkannya apa adanya.
+const HURUF_TERANG = new Color('#FFFFFF')
+const HURUF_GELAP = new Color(WARNA_ANGKA)
 const HURUF = '"M PLUS Rounded 1c", sans-serif'
 
 const melambat = (t) => 1 - (1 - t) ** 3
@@ -81,21 +91,47 @@ function bentukKeycap() {
   return bentuk
 }
 
-function gambarAngka({ angka, tinggi }) {
+function buatTekstur(lukis) {
   const kanvas = document.createElement('canvas')
   kanvas.width = 256
   kanvas.height = 256
   const x = kanvas.getContext('2d')
-  x.fillStyle = tinggi ? WARNA_ANGKA_TINGGI : WARNA_ANGKA
   x.textAlign = 'center'
   x.textBaseline = 'middle'
-  x.font = `900 ${angka.length < 3 ? 150 : 360 / angka.length}px ${HURUF}`
-  x.fillText(angka, 128, 134)
+  lukis(x)
   const tekstur = new CanvasTexture(kanvas)
   tekstur.colorSpace = SRGBColorSpace
   tekstur.anisotropy = 8
   return tekstur
 }
+
+const gambarAngka = ({ angka, tinggi }) =>
+  buatTekstur((x) => {
+    x.fillStyle = tinggi ? WARNA_ANGKA_TINGGI : WARNA_ANGKA
+    x.font = `900 ${angka.length < 3 ? 150 : 360 / angka.length}px ${HURUF}`
+    x.fillText(angka, 128, 134)
+  })
+
+const gambarHuruf = (tuts) =>
+  buatTekstur((x) => {
+    x.fillStyle = WARNA_HURUF
+    if (tuts !== HAPUS) {
+      x.font = `900 140px ${HURUF}`
+      x.fillText(tuts, 128, 136)
+      return
+    }
+    x.strokeStyle = WARNA_HURUF
+    x.lineWidth = 22
+    x.lineCap = 'round'
+    x.lineJoin = 'round'
+    x.beginPath()
+    x.moveTo(196, 128)
+    x.lineTo(66, 128)
+    x.moveTo(112, 80)
+    x.lineTo(64, 128)
+    x.lineTo(112, 176)
+    x.stroke()
+  })
 
 function buatPapan() {
   const gambar = new WebGLRenderer({ antialias: true, alpha: true })
@@ -143,7 +179,8 @@ function buatPapan() {
     )
     angka.rotation.x = -Math.PI / 2
     angka.position.set(0, 0.556, -0.015)
-    angka.visible = false
+    const huruf = gambarHuruf(TUTS[i])
+    angka.material.map = huruf
     grup.add(badan, angka)
     grup.position.set(
       ((i % KOLOM) - (KOLOM - 1) / 2) * JARAK,
@@ -151,7 +188,7 @@ function buatPapan() {
       (Math.floor(i / KOLOM) - (BARIS - 1) / 2) * JARAK,
     )
     badanPapan.add(grup)
-    return { grup, badan, angka, isi: null, tinggi: TERBENAM, tekan: 0 }
+    return { grup, badan, angka, huruf, isi: null, tinggi: TERBENAM, tekan: 0 }
   })
 
   let gerak = []
@@ -234,10 +271,12 @@ function buatPapan() {
   }
 
   function tampilkan(t) {
-    t.angka.material.map?.dispose()
-    t.angka.material.map = t.isi ? gambarAngka(t.isi) : null
-    t.angka.material.needsUpdate = true
-    t.angka.visible = Boolean(t.isi)
+    const batalWarna = `warna-${tombol.indexOf(t)}`
+    gerak = gerak.filter((g) => g.tanda !== batalWarna)
+    const { material } = t.angka
+    if (material.map !== t.huruf) material.map.dispose()
+    material.map = t.isi ? gambarAngka(t.isi) : t.huruf
+    material.color.copy(HURUF_TERANG)
     t.badan.material.color.set(t.isi ? WARNA_STATUS[t.isi.status] : WARNA_KOSONG)
   }
 
@@ -308,6 +347,7 @@ function buatPapan() {
       t.tekan = awal + (dalam - awal) * p
       letakkan(t)
     })
+    nyalakan(t, WARNA_KETIK[urutanWarna++ % WARNA_KETIK.length], 1.3)
     condongkan(t.grup.position.z * 0.035, t.grup.position.x * -0.035, 0.12)
   }
 
@@ -329,8 +369,84 @@ function buatPapan() {
     condongkan(0, 0, 0.45, melenting)
   }
 
+  // Warna tombol berisi tiket punya arti status, jadi hanya tombol huruf yang boleh menyala.
+  function nyalakan(t, warna, lama, tunda = 0) {
+    if (t.isi || !bolehBergerak()) return
+    const dari = new Color(warna)
+    const ke = new Color(WARNA_KOSONG)
+    gerakkan(
+      `warna-${tombol.indexOf(t)}`,
+      lama,
+      (p) => {
+        if (t.isi) return
+        t.badan.material.color.lerpColors(dari, ke, p)
+        t.angka.material.color.lerpColors(HURUF_GELAP, HURUF_TERANG, p)
+      },
+      { irama: makinCepat, tunda },
+    )
+  }
+
+  function sapukanWarna(tunda = 0) {
+    tombol.forEach((t, i) => {
+      const urut = (i % KOLOM) + Math.floor(i / KOLOM)
+      nyalakan(t, WARNA_KETIK[urut % WARNA_KETIK.length], 0.9, tunda + urut * 0.08)
+    })
+  }
+
+  let urutanWarna = 0
+  function ketuk(i) {
+    const t = tombol[i]
+    if (t === ditekan || !bolehBergerak()) return
+    const awal = t.tekan
+    gerakkan(
+      `tekan-${i}`,
+      0.26,
+      (p) => {
+        t.tekan = awal * (1 - p) + Math.sin(p * Math.PI) * 0.24
+        letakkan(t)
+      },
+      { irama: rata },
+    )
+    nyalakan(t, WARNA_KETIK[urutanWarna++ % WARNA_KETIK.length], 1.3)
+    const { x, z } = t.grup.position
+    gerakkan(
+      'miring',
+      0.3,
+      (p) => {
+        const kuat = Math.sin(p * Math.PI) * 0.014
+        badanPapan.rotation.set(miring.x + miring.gulir + z * kuat, 0, miring.z - x * kuat)
+      },
+      { irama: rata, usai: miringkan },
+    )
+  }
+
+  function tolak() {
+    if (!bolehBergerak()) return
+    for (const t of tombol) nyalakan(t, WARNA_TOLAK, 0.9)
+    gerakkan(
+      'geleng',
+      0.5,
+      (p) => {
+        badanPapan.position.x = Math.sin(p * Math.PI * 6) * 0.22 * (1 - p)
+      },
+      { irama: rata },
+    )
+  }
+
+  function saatKetikan({ jenis, tuts, selesai }) {
+    if (jenis === 'tuts') ketuk(tuts)
+    if (jenis === 'acak') ketuk(Math.floor(Math.random() * JUMLAH_TOMBOL))
+    if (jenis === 'tolak') tolak()
+    if (selesai) {
+      rambatkan(tombol[tuts].grup.position, 0.2, 0.2)
+      sapukanWarna(0.25)
+    }
+  }
+
   function sapa(tunda) {
-    if (bolehBergerak()) rambatkan(ASAL_SAPAAN, 0.5, tunda)
+    if (!bolehBergerak()) return
+    rambatkan(ASAL_SAPAAN, 0.36, tunda)
+    sapukanWarna(tunda)
   }
 
   function atur(pemilik, daftar) {
@@ -413,6 +529,7 @@ function buatPapan() {
   kanvas.addEventListener('pointerdown', (e) => {
     const t = tombolDi(e)
     digeser = false
+    tundaKetikan(JEDA_SETELAH_SENTUH)
     if (t) tekan(t)
   })
   kanvas.addEventListener('pointermove', (e) => {
@@ -421,6 +538,7 @@ function buatPapan() {
     if (!ditekan || !t || t === ditekan) return
     lepaskan()
     digeser = true
+    tundaKetikan(JEDA_SETELAH_SENTUH)
     tekan(t)
   })
   for (const kejadian of ['pointerup', 'pointercancel', 'pointerleave']) {
@@ -439,9 +557,15 @@ function buatPapan() {
     miringkan()
     segarkan()
   }
+  function saatTetikus(e) {
+    if (e.pointerType !== 'mouse' || ditekan || !bolehBergerak()) return
+    condongkan((e.clientY / innerHeight - 0.5) * 0.16, (0.5 - e.clientX / innerWidth) * 0.22, 0.5)
+  }
   function saatTerlihat() {
     if (document.visibilityState === 'visible') sapa(0.15)
   }
+
+  let berhentiDengar = null
 
   return {
     atur,
@@ -457,11 +581,15 @@ function buatPapan() {
       sesuaikanUkuran()
       pengamat.observe(wadah)
       window.addEventListener('scroll', saatGulir, { passive: true })
+      window.addEventListener('pointermove', saatTetikus, { passive: true })
       document.addEventListener('visibilitychange', saatTerlihat)
+      berhentiDengar = dengarkan(saatKetikan)
       saatGulir()
     },
     lepas() {
+      berhentiDengar?.()
       window.removeEventListener('scroll', saatGulir)
+      window.removeEventListener('pointermove', saatTetikus)
       document.removeEventListener('visibilitychange', saatTerlihat)
       lepaskan()
       selesaikanGerak()
@@ -479,7 +607,7 @@ let papan = null
 
 // Satu papan dipakai terus, supaya beranda bisa memainkan perubahan yang dibuat di layar lain.
 export async function ambilPapan() {
-  await document.fonts.load(`900 40px ${HURUF}`, '0123456789').catch(() => {})
+  await document.fonts.load(`900 40px ${HURUF}`, `0123456789${TUTS.join('')}`).catch(() => {})
   papan ??= buatPapan()
   return papan
 }

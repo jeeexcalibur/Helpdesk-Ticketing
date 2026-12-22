@@ -1,8 +1,16 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useSesi } from '../app/sesi.jsx'
+import { pancarkan, tundaKetikan } from '../app/ketik.js'
+import Keypad from '../components/Keypad.jsx'
+import LatarTombol from '../components/LatarTombol.jsx'
+import NamaKetik from '../components/NamaKetik.jsx'
+import TombolJeda from '../components/TombolJeda.jsx'
 import { useJudul } from '../components/useJudul.js'
 import { supabase } from '../data/supabase.js'
+
+const TANPA_TIKET = []
+const JEDA_SETELAH_MENGETIK = 2500
 
 function pesanGalat(galat) {
   if (galat.code === 'invalid_credentials') return 'Email atau password salah.'
@@ -35,17 +43,26 @@ export default function Login() {
     })
     if (error) {
       setGalat(pesanGalat(error))
+      pancarkan({ jenis: 'tolak' })
       setMemeriksa(false)
     }
   }
 
+  // Tombol yang bergerak dipilih acak, supaya papan tidak membocorkan isi password.
+  function ikutMengetik() {
+    tundaKetikan(JEDA_SETELAH_MENGETIK)
+    pancarkan({ jenis: 'acak' })
+  }
+
   return (
     <main className="login">
-      <header className="kepala">
-        <h1>Tiket saya</h1>
+      <LatarTombol />
+      <header className="login-kepala">
+        <Keypad pemilik={null} daftar={TANPA_TIKET} />
+        <NamaKetik />
         <p>Masuk untuk membuka catatan kerjaanmu.</p>
       </header>
-      <form className="formulir" onSubmit={masuk}>
+      <form className="formulir" onSubmit={masuk} onInput={ikutMengetik}>
         {sesiHabis && !galat && (
           <p className="pesan-sync" role="status">
             Sesi berakhir. Masuk lagi, tiket di perangkat ini masih tersimpan.
@@ -78,6 +95,7 @@ export default function Login() {
           {memeriksa ? 'Memeriksa' : 'Masuk'}
         </button>
       </form>
+      <TombolJeda />
     </main>
   )
 }
