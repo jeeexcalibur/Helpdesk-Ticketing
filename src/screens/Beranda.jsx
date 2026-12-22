@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
+import { useSesi } from '../app/sesi.jsx'
 import KartuTiket from '../components/KartuTiket.jsx'
+import Keypad from '../components/Keypad.jsx'
 import Menu from '../components/Menu.jsx'
 import StatusSync, { useKeadaanSync } from '../components/StatusSync.jsx'
 import VersiBaru from '../components/VersiBaru.jsx'
+import { useGerakAngka, useGerakDaftar } from '../components/useGerakDaftar.js'
 import { useJudul } from '../components/useJudul.js'
 import { bacaDaftar } from '../data/db.js'
 import { useData } from '../data/useData.js'
@@ -11,6 +14,7 @@ import { terbuka, urutkanBeranda } from '../domain/status.js'
 
 export default function Beranda() {
   useJudul('Tiket saya')
+  const { pemilik } = useSesi()
   const { data, galat } = useData(bacaDaftar)
   const keadaan = useKeadaanSync()
 
@@ -29,6 +33,8 @@ export default function Beranda() {
   const memuat = !galat && (!data || (menungguTarikan && keadaan !== 'gagal' && keadaan !== 'offline'))
   // Angka baru ditampilkan setelah data server pernah masuk, supaya tidak menyebut 0 yang keliru.
   const angkaPasti = data && !menungguTarikan
+  const elemenDaftar = useGerakDaftar(angkaPasti ? daftar.map((t) => t.id) : null)
+  const elemenAngka = useGerakAngka(angkaPasti ? jumlah : null)
 
   return (
     <div className="halaman">
@@ -38,10 +44,11 @@ export default function Beranda() {
             <h1>Tiket saya</h1>
             <Menu />
           </div>
+          <Keypad pemilik={pemilik.id} daftar={angkaPasti ? daftar : null} />
           <p className="hitungan">
             {angkaPasti && (
               <>
-                <strong>{jumlah}</strong>{' '}
+                <strong ref={elemenAngka}>{jumlah}</strong>{' '}
                 <span>
                   tiket terbuka
                   {jumlah > 0 && (
@@ -85,7 +92,7 @@ export default function Beranda() {
           </p>
         )}
         {jumlah > 0 && (
-          <ul className="daftar">
+          <ul className="daftar" ref={elemenDaftar}>
             {daftar.map((t) => (
               <KartuTiket
                 key={t.id}

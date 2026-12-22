@@ -9,7 +9,8 @@ Turunan dari `PRD.md`. Tampilan mengikuti `DESIGN.md`. Status: draf, 22 Desember
 - `@supabase/supabase-js` untuk Auth, database, dan Storage
 - `idb` untuk IndexedDB
 - `fflate` untuk ZIP backup
-- `@fontsource/bricolage-grotesque` supaya font ikut terbundel
+- `@fontsource/m-plus-rounded-1c` supaya font ikut terbundel
+- `three` untuk papan tombol 3D di beranda, dimuat sebagai file terpisah
 - CSS biasa dengan custom properties dari `DESIGN.md`
 - `vitest` untuk logika murni
 
@@ -40,7 +41,7 @@ supabase/migrations/001_init.sql
 | Rute | Isi |
 |---|---|
 | `/login` | Email dan password. Tidak ada tombol daftar |
-| `/` | Header: jumlah tiket terbuka, jumlah nggantung, tombol cari, tombol "Riwayat". Daftar tiket terbuka. Tombol "Tiket baru" |
+| `/` | Header: papan tombol 3D (ketuk tombol untuk membuka tiketnya), jumlah tiket terbuka, jumlah nggantung, tombol cari, tombol "Riwayat". Daftar tiket terbuka. Tombol "Tiket baru" |
 | `/baru` | Judul (wajib, fokus otomatis), chip kategori, chip prioritas, lokasi, pelapor, catatan |
 | `/tiket/:id` | Detail, ubah status lewat dropdown, solusi, foto, riwayat status |
 | `/tiket/:id/edit` | Ubah judul, kategori, prioritas, lokasi |
@@ -205,7 +206,7 @@ Rentang tanggal CSV terisi sesuai bulan yang dipilih dan bisa diubah. Isinya tik
 **Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`, satu subfolder per nomor tiket. App menarik data terbaru dulu, lalu mengunduh foto yang tidak ada di perangkat. Perubahan yang belum terkirim ikut masuk. Kalau tarikan gagal atau ada foto yang tidak ikut, backup tetap bisa disimpan, tapi layar, nama file, dan `data.json` menyebutnya belum lengkap. Pemulihan otomatis tidak termasuk v1.
 
 ## 9. PWA
-Manifest dengan nama, warna tema `#0B0D0F`, dan `display: standalone`. Ikon sementara: huruf "T" di atas warna aksen, ganti kalau pemilik punya desain. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.
+Manifest dengan nama, warna tema `#2B41DD`, dan `display: standalone`. Ikon: keycap putih berhuruf "T" di atas warna header. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.
 
 ## 10. Keamanan
 - Matikan pendaftaran di Supabase. Akun pemilik dibuat manual di dashboard.

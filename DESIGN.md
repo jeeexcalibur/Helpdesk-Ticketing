@@ -1,36 +1,51 @@
 # Arah desain
 
-Dipilih pemilik pada 22 Desember 2026: bentuk layar dari opsi C, warna dari opsi B.
+Dipilih pemilik pada 22 Desember 2026: arah "Keycap", menggantikan tema gelap dengan aksen hijau stabilo.
 
-Design Read: alat kerja pribadi untuk satu orang IT support, dipakai dari HP dengan satu tangan, gaya gelap, modern, dan tegas, dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+Design Read: alat kerja pribadi untuk satu orang IT support, dipakai dari HP dengan satu tangan, gaya keyboard mekanik yang cerah dan terasa bisa ditekan, dial ENERGY 3 / RHYTHM 2 / MOTION 2.
 
-## Warna (tema gelap saja di v1, pilihan pemilik)
+## Warna (satu tema terang)
 | Peran | Nilai |
 |---|---|
-| Latar | #0B0D0F |
-| Header | #2B333C |
-| Kartu | #22282F |
-| Garis tepi kartu (1px) | #4A545F |
-| Kolom pencarian | latar #0B0D0F, garis #66717D |
-| Teks | #F2F4F5 |
-| Teks sekunder | #B8C0C8 |
-| Aksen (angka utama, tombol utama) | #C7F25A |
-| Teks di atas aksen | #14170A |
-| Menunggu | #F2B84B |
-| Prioritas tinggi | #FF9B93 |
+| Latar | #E6E9FA |
+| Header | #2B41DD |
+| Kolom pencarian di header | latar #1C2FB8, garis #97A3F5 |
+| Kartu, tombol biasa, isian | #FFFFFF |
+| Tepi bawah kartu dan tombol | #AEB6E2 |
+| Garis isian | #6670A0 |
+| Teks | #141A4A |
+| Teks sekunder | #4C5384 |
+| Aksen, khusus tombol utama | #FF6A52, tepi bawah #B8321D |
+| Teks di atas aksen | #2A0703 |
+| Teks Menunggu | #7D4700 |
+| Prioritas tinggi | #B71C2F |
 
-Status dan prioritas selalu ditulis dengan teks, warna hanya penguat.
+Warna keycap di papan 3D: putih untuk Baru, #8FE3FF untuk Dikerjakan, #FFD45C untuk Menunggu. Angka merah berarti prioritas tinggi. Status dan prioritas tetap ditulis dengan teks di daftar, warna hanya penguat.
 
 ## Tipografi
-Bricolage Grotesque: angka dan judulnya berkarakter, tetap terbaca di ukuran kecil. File font disertakan di app supaya tampil walau offline.
+M PLUS Rounded 1c (500, 700, 900): sudutnya bulat seperti huruf di keycap. File font disertakan di app supaya tampil walau offline.
 
 ## Motif
-Angka besar jumlah tiket terbuka di header, dan nomor tiket (`T-0042`) dengan angka tabular.
+- Papan tombol 3D di header beranda. Satu tiket terbuka adalah satu tombol yang menonjol dengan nomor tiketnya, paling banyak 12 tombol. Jumlah lengkapnya ada di angka besar dan daftar.
+- Kartu dan tombol punya tepi bawah tebal, lalu turun saat ditekan. Pilihan yang aktif tetap turun, seperti tombol yang sedang ditekan.
+
+## Gerakan
+Setiap gerakan menjawab satu perubahan, tidak ada yang berputar terus.
+
+| Kejadian | Gerakan |
+|---|---|
+| Tiket selesai | Tombolnya terbenam, getarannya merambat ke tombol lain |
+| Tiket baru | Tombolnya muncul dari papan, kartunya masuk ke daftar |
+| Status atau nomor berubah | Tombol tertekan sekali, lalu berganti warna atau angka |
+| Daftar berubah urutan | Kartu bergeser ke tempat barunya |
+
+Perubahan yang dibuat di layar lain dimainkan saat kembali ke beranda. Kalau perangkat meminta gerakan dikurangi, semua langsung ke keadaan akhir. Papan berhenti menggambar saat diam. Papan disembunyikan kalau perangkat tidak mendukung WebGL atau tinggi layar 600px ke bawah.
 
 ## Layout HP
-- Header membulat di bawah (radius 28px): angka tiket terbuka, jumlah yang lewat 3 hari, pencarian.
-- Daftar tiket berupa kartu (radius 18px). Kartunya seragam karena isinya data yang setara.
-- Tombol "Tiket baru" berbentuk pil (tinggi 60px) menempel di bawah. Hanya tombol ini yang berbentuk pil.
+- Header membulat di bawah (radius 28px): papan tombol, jumlah tiket terbuka, jumlah yang lewat batas hari, pencarian.
+- Daftar tiket berupa kartu (radius 14px). Kartunya seragam karena isinya data yang setara.
+- Tombol "Tiket baru" (tinggi 60px, radius 16px) menempel di bawah.
 - Target sentuh minimal 44px.
+- Mulai lebar 720px, papan pindah ke kanan header.
 
-Referensi visual: artboard "D. Bentuk C, warna B" di https://claude.ai/artifact/8xKK6UGkHjADd5jbL5p9bV
+Referensi visual: arah "Keycap" di https://claude.ai/artifact/DQrB7fzz8zxobBNddE25ib
