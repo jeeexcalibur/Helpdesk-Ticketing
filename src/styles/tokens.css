@@ -1,0 +1,25 @@
+:root {
+  --warna-latar: #0B0D0F;
+  --warna-header: #2B333C;
+  --warna-kartu: #22282F;
+  --warna-garis-kartu: #4A545F;
+  --warna-cari-latar: #0B0D0F;
+  --warna-cari-garis: #66717D;
+  --warna-teks: #F2F4F5;
+  --warna-teks-sekunder: #B8C0C8;
+  --warna-aksen: #C7F25A;
+  --warna-aksen-terang: #E0FF8F;
+  --warna-teks-di-aksen: #14170A;
+  --warna-menunggu: #F2B84B;
+  --warna-prioritas-tinggi: #FF9B93;
+
+  --font-utama: 'Bricolage Grotesque', system-ui, sans-serif;
+
+  --radius-header: 28px;
+  --radius-kartu: 18px;
+  --radius-kontrol: 14px;
+  --radius-pil: 999px;
+
+  --tinggi-tombol-utama: 60px;
+  --target-sentuh: 44px;
+}

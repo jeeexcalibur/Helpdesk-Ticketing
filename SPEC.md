@@ -1,0 +1,208 @@
+# SPEC: Tiket pribadi IT support
+
+Turunan dari `PRD.md`. Tampilan mengikuti `DESIGN.md`. Status: draf, 22 Desember 2026.
+
+## 1. Stack
+- React + Vite, JavaScript
+- `react-router-dom` untuk rute
+- `vite-plugin-pwa` untuk service worker dan manifest
+- `@supabase/supabase-js` untuk Auth, database, dan Storage
+- `idb` untuk IndexedDB
+- `fflate` untuk ZIP backup
+- `@fontsource/bricolage-grotesque` supaya font ikut terbundel
+- CSS biasa dengan custom properties dari `DESIGN.md`
+- `vitest` untuk logika murni
+
+Pakai versi stabil terbaru saat setup, lalu kunci lewat lockfile.
+
+## 2. Arsitektur
+UI hanya membaca dan menulis IndexedDB. Modul sync yang berbicara dengan Supabase. Dengan begitu app tetap jalan penuh tanpa sinyal.
+
+```
+UI  <->  IndexedDB (data + outbox)  <->  sync  <->  Supabase
+```
+
+Struktur folder:
+
+```
+src/
+  app/          rute, layout, auth guard
+  screens/      Login, Beranda, TiketBaru, DetailTiket, Cari, Rekap, Pengaturan
+  components/
+  data/         db.js (IndexedDB), sync.js, supabase.js
+  domain/       status.js, rekap.js, csv.js, foto.js (logika murni, dites)
+  styles/       tokens.css
+supabase/migrations/001_init.sql
+```
+
+## 3. Layar
+
+| Rute | Isi |
+|---|---|
+| `/login` | Email dan password. Tidak ada tombol daftar |
+| `/` | Header: jumlah tiket terbuka, jumlah nggantung, tombol cari. Daftar tiket terbuka. Tombol "Tiket baru" |
+| `/baru` | Judul (wajib, fokus otomatis), chip kategori, chip prioritas, lokasi, pelapor, catatan |
+| `/tiket/:id` | Detail, ubah status, solusi, foto, riwayat status |
+| `/cari` | Kata kunci, filter status, kategori, prioritas |
+| `/rekap` | Pilih bulan, ringkasan, export CSV |
+| `/pengaturan` | Kategori, batas hari nggantung, backup, keluar |
+
+`/rekap` dan `/pengaturan` dibuka lewat tombol "Menu" di kanan atas beranda. Tombol ini belum ada di mockup.
+
+Urutan daftar beranda: prioritas Tinggi dulu, lalu yang terbaru.
+
+State yang wajib ada di layar berdata:
+
+| Keadaan | Yang tampil |
+|---|---|
+| Belum ada tiket | "Belum ada tiket terbuka." dan tombol "Tiket baru" |
+| Memuat pertama kali | "Memuat tiket" |
+| Sync gagal | "Belum tersinkron. Data aman di HP ini." dan tombol "Coba lagi" |
+| Offline | "Offline, akan dikirim saat ada sinyal" |
+| Pencarian kosong | "Tidak ketemu. Coba kata lain." |
+
+## 4. Aturan data
+
+**Status:** `baru`, `dikerjakan`, `menunggu`, `selesai`. Semua perpindahan boleh. Masuk `selesai` mengisi `closed_at`, keluar dari `selesai` mengosongkannya. Setiap perubahan menambah satu baris `status_history` dengan waktu dari perangkat.
+
+**Nggantung:** status bukan `selesai` dan umur sejak `created_at` lebih dari N hari. N default 3, disimpan di perangkat.
+
+**Nomor tiket:** `seq` diisi server, tampil sebagai `T-0042`. Sebelum sinkron tampil "Belum sinkron". Nomor boleh lompat setelah pengiriman ulang.
+
+**Catat kejadian:** id semua baris berupa UUID buatan perangkat (`crypto.randomUUID()`), jadi kirim ulang tidak membuat data dobel.
+
+## 5. Skema database
+
+```sql
+create table public.categories (
+  id uuid primary key,
+  owner_id uuid not null default auth.uid() references auth.users (id),
+  name text not null check (length(trim(name)) > 0),
+  archived boolean not null default false,
+  updated_at timestamptz not null default now(),
+  unique (owner_id, name),
+  unique (id, owner_id)
+);
+
+create table public.tickets (
+  id uuid primary key,
+  owner_id uuid not null default auth.uid() references auth.users (id),
+  seq bigint generated always as identity,
+  title text not null check (length(trim(title)) > 0),
+  note text not null default '',
+  solution text not null default '',
+  category_id uuid,
+  location text not null default '',
+  reporter text not null default '',
+  priority text not null default 'normal' check (priority in ('rendah', 'normal', 'tinggi')),
+  status text not null default 'baru' check (status in ('baru', 'dikerjakan', 'menunggu', 'selesai')),
+  created_at timestamptz not null,
+  closed_at timestamptz,
+  updated_at timestamptz not null default now(),
+  unique (id, owner_id),
+  foreign key (category_id, owner_id) references public.categories (id, owner_id)
+);
+
+create table public.status_history (
+  id uuid primary key,
+  owner_id uuid not null default auth.uid() references auth.users (id),
+  ticket_id uuid not null,
+  status text not null check (status in ('baru', 'dikerjakan', 'menunggu', 'selesai')),
+  changed_at timestamptz not null,
+  synced_at timestamptz not null default now(),
+  foreign key (ticket_id, owner_id) references public.tickets (id, owner_id)
+);
+
+create table public.attachments (
+  id uuid primary key,
+  owner_id uuid not null default auth.uid() references auth.users (id),
+  ticket_id uuid not null,
+  path text not null,
+  created_at timestamptz not null,
+  deleted_at timestamptz,
+  updated_at timestamptz not null default now(),
+  foreign key (ticket_id, owner_id) references public.tickets (id, owner_id)
+);
+
+create function public.touch_updated_at() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+create trigger touch before update on public.categories
+  for each row execute function public.touch_updated_at();
+create trigger touch before update on public.tickets
+  for each row execute function public.touch_updated_at();
+create trigger touch before update on public.attachments
+  for each row execute function public.touch_updated_at();
+
+alter table public.categories enable row level security;
+alter table public.tickets enable row level security;
+alter table public.status_history enable row level security;
+alter table public.attachments enable row level security;
+
+create policy milik_sendiri on public.categories for all to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+create policy milik_sendiri on public.tickets for all to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+create policy milik_sendiri on public.status_history for all to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+create policy milik_sendiri on public.attachments for all to authenticated
+  using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+
+grant select, insert, update on
+  public.categories, public.tickets, public.status_history, public.attachments
+  to authenticated;
+
+insert into storage.buckets (id, name, public) values ('bukti', 'bukti', false);
+
+create policy bukti_milik_sendiri on storage.objects for all to authenticated
+  using (bucket_id = 'bukti' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'bukti' and (storage.foldername(name))[1] = (select auth.uid())::text);
+```
+
+Path foto: `{owner_id}/{ticket_id}/{attachment_id}.jpg`.
+
+Kategori awal diisi app saat login pertama, kalau tabel `categories` masih kosong di server.
+
+## 6. Sync
+
+**Outbox** menyimpan operasi berurutan: `buat_tiket`, `ubah_tiket` (hanya field yang berubah), `catat_status`, `unggah_foto`, `hapus_foto`, `simpan_kategori`.
+
+**Kirim:** satu per satu sesuai urutan. Insert memakai upsert dengan `ignoreDuplicates`. Operasi dihapus dari outbox setelah server menjawab sukses. Kalau gagal karena jaringan, berhenti dan coba lagi nanti. Kalau ditolak server, tandai tiketnya "Gagal kirim" dan tampilkan alasannya.
+
+**Tarik:** setelah outbox kosong, ambil baris dengan `updated_at` atau `synced_at` lebih baru dari tarikan terakhir dikurangi satu menit. Ambil per halaman 500 baris.
+
+**Kapan jalan:** app dibuka, event `online`, app kembali ke depan, dan setelah simpan.
+
+**Bentrok** (HP dan laptop mengubah field yang sama): yang terkirim terakhir menang.
+
+Data lokal dihapus saat keluar. Kalau outbox masih berisi, minta konfirmasi dulu.
+
+## 7. Foto
+Dari kamera atau galeri. Perkecil sisi terpanjang ke 1600 px, simpan ulang sebagai JPEG lewat canvas (metadata EXIF termasuk lokasi ikut hilang, orientasi dipertahankan), turunkan kualitas sampai sekitar 300 KB atau kurang. Tampilkan lewat signed URL. Foto bisa dihapus dengan konfirmasi: file dibuang dari Storage dan `deleted_at` diisi.
+
+## 8. Rekap dan export
+Batas bulan memakai waktu perangkat (WITA).
+
+- Masuk: `created_at` di bulan itu
+- Selesai: `closed_at` di bulan itu
+- Per kategori: dihitung dari tiket masuk
+- Median durasi: `closed_at - created_at` dari tiket selesai
+- Median tanpa menunggu: durasi dikurangi total waktu berstatus `menunggu`
+- Masih terbuka: daftar tiket belum selesai saat rekap dibuka
+
+**CSV:** UTF-8 dengan BOM supaya rapi di Excel. Kolom: nomor, dibuat, selesai, judul, kategori, lokasi, pelapor, prioritas, status, catatan, solusi. Nilai yang diawali `=`, `+`, `-`, atau `@` diberi awalan `'` supaya tidak dijalankan sebagai rumus.
+
+**Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`. Pemulihan otomatis tidak termasuk v1.
+
+## 9. PWA
+Manifest dengan nama, warna tema `#0B0D0F`, dan `display: standalone`. Ikon sementara: huruf "T" di atas warna aksen, ganti kalau pemilik punya desain. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang".
+
+## 10. Keamanan
+- Matikan pendaftaran di Supabase. Akun pemilik dibuat manual di dashboard.
+- Frontend hanya memegang URL project dan anon/publishable key.
+- Form catatan menampilkan: "Jangan tulis password, PIN, atau data nasabah."
+- Tanpa analytics dan tanpa layanan pihak ketiga selain Supabase dan hosting.
