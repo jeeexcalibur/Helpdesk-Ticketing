@@ -79,7 +79,7 @@ function Solusi({ tiket }) {
 }
 
 function Isi({ detail }) {
-  const { tiket, riwayat, kategori, foto, galat } = detail
+  const { tiket, riwayat, kategori, foto, galat, antre } = detail
   const [galatStatus, setGalatStatus] = useState(false)
   useJudul(tiket.title)
 
@@ -105,7 +105,10 @@ function Isi({ detail }) {
   return (
     <>
       <div className="judul-detail">
-        <p className="nomor">{nomorTiket(tiket.seq)}</p>
+        <p className="nomor">
+          {nomorTiket(tiket.seq)}
+          {tiket.seq != null && antre && ' · Belum sinkron'}
+        </p>
         <h1>{tiket.title}</h1>
       </div>
 

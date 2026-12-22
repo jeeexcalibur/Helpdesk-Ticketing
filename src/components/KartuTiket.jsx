@@ -2,14 +2,15 @@ import { Link } from 'react-router-dom'
 import { umurHari } from '../domain/nggantung.js'
 import { labelStatus, nomorTiket } from '../domain/status.js'
 
-export default function KartuTiket({ tiket, gagal, lewatBatas, solusi = false, keadaan }) {
+export default function KartuTiket({ tiket, kirim, lewatBatas, solusi = false, keadaan }) {
   const rincian = [labelStatus(tiket.status), tiket.location].filter(Boolean).join(' · ')
   return (
     <li>
       <Link className="kartu" to={`/tiket/${tiket.id}`} state={keadaan}>
         <span className="baris-atas">
           <span className="nomor">{nomorTiket(tiket.seq)}</span>
-          {gagal && <span className="teks-bahaya">Gagal kirim</span>}
+          {kirim.gagal.has(tiket.id) && <span className="teks-bahaya">Gagal kirim</span>}
+          {tiket.seq != null && kirim.antre.has(tiket.id) && <span>Belum sinkron</span>}
           {tiket.priority === 'tinggi' && <span className="teks-bahaya">Prioritas tinggi</span>}
         </span>
         <span className="judul-kartu">{tiket.title}</span>

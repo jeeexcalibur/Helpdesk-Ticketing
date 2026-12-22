@@ -163,7 +163,7 @@ export default function Cari() {
                 key={t.id}
                 tiket={t}
                 solusi
-                gagal={data.gagalKirim.has(t.id)}
+                kirim={data.kirim}
                 lewatBatas={nggantung(t, data.batasHari, sekarang)}
                 keadaan={{ saringan }}
               />

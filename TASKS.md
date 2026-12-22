@@ -32,15 +32,16 @@ Cek: buat tiket dari HP kurang dari 30 detik, muncul di laptop. Test `status.js`
 - [x] Hitungan nggantung di header dan penanda di kartu
 - [x] Pengaturan: kategori dan batas hari
 - [x] Edit tiket: judul, kategori, lokasi, prioritas (tambahan, disetujui pemilik 22 Desember 2026)
-- [ ] **[PEMILIK]** Cek di dashboard Supabase bahwa bucket `bukti` ada dan tidak publik
-- [ ] **[PEMILIK]** Coba foto dari kamera HP asli
+- [x] **[PEMILIK]** Cek di dashboard Supabase bahwa bucket `bukti` ada dan tidak publik
+- [x] **[PEMILIK]** Coba foto dari kamera HP asli
 
 Cek: foto kamera jadi sekitar 300 KB tanpa data lokasi. Solusi lama ketemu lewat kata kunci.
 
 ## Tahap 3: offline
-- [ ] `vite-plugin-pwa`, manifest, tombol "Muat ulang" saat ada versi baru
-- [ ] Penanda "Belum sinkron" dan "Gagal kirim"
-- [ ] Font terbundel
+- [x] `vite-plugin-pwa`, manifest, tombol "Muat ulang" saat ada versi baru
+- [x] Penanda "Belum sinkron" dan "Gagal kirim"
+- [x] Font terbundel
+- [ ] **[PEMILIK]** Pasang ke layar utama HP, lalu coba alur "Cek" di bawah dengan mode pesawat
 
 Cek: mode pesawat, buat tiket dengan foto, tutup app, buka lagi, nyalakan sinyal. Terkirim sekali, tidak dobel.
 

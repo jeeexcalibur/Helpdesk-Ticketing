@@ -1,4 +1,5 @@
 import { deleteDB, openDB } from 'idb'
+import { keadaanKirim } from '../domain/antrean.js'
 import { BATAS_HARI_AWAL } from '../domain/nggantung.js'
 import { pindahStatus } from '../domain/status.js'
 
@@ -86,7 +87,7 @@ export async function bacaDaftar() {
   ])
   return {
     tiket,
-    gagalKirim: new Set(outbox.filter((op) => op.galat).map((op) => op.tiketId)),
+    kirim: keadaanKirim(outbox),
     ditarik,
     batasHari,
   }
@@ -115,7 +116,7 @@ export async function bacaDetail(id) {
       gagal: Boolean(unggahan.get(f.id)?.galat),
     }))
   const galat = outbox.find((op) => op.tiketId === id && op.galat)?.galat ?? null
-  return { tiket, riwayat, kategori, foto, galat }
+  return { tiket, riwayat, kategori, foto, galat, antre: keadaanKirim(outbox).antre.has(id) }
 }
 
 function antreanBertambah() {

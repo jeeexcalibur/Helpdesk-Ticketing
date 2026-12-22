@@ -68,7 +68,7 @@ State yang wajib ada di layar berdata:
 
 **Nggantung:** status bukan `selesai` dan umur sejak `created_at` lebih dari N hari. N default 3, disimpan di perangkat.
 
-**Nomor tiket:** `seq` diisi server, tampil sebagai `T-0042`. Sebelum sinkron tampil "Belum sinkron". Nomor boleh lompat setelah pengiriman ulang.
+**Nomor tiket:** `seq` diisi server, tampil sebagai `T-0042`. Sebelum sinkron tampil "Belum sinkron". Tiket bernomor yang perubahannya masih antre juga diberi tanda itu di samping nomornya. Nomor boleh lompat setelah pengiriman ulang.
 
 **Catat kejadian:** id semua baris berupa UUID buatan perangkat (`crypto.randomUUID()`), jadi kirim ulang tidak membuat data dobel.
 
@@ -202,7 +202,7 @@ Batas bulan memakai waktu perangkat (WITA).
 **Backup:** ZIP berisi `data.json` (semua tabel) dan folder `foto/`. Pemulihan otomatis tidak termasuk v1.
 
 ## 9. PWA
-Manifest dengan nama, warna tema `#0B0D0F`, dan `display: standalone`. Ikon sementara: huruf "T" di atas warna aksen, ganti kalau pemilik punya desain. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang".
+Manifest dengan nama, warna tema `#0B0D0F`, dan `display: standalone`. Ikon sementara: huruf "T" di atas warna aksen, ganti kalau pemilik punya desain. Service worker meng-cache app shell. Versi baru diberi tahu dengan tombol "Muat ulang" di beranda, karena di sana tidak ada ketikan yang bisa hilang. App tidak pernah memuat ulang sendiri.
 
 ## 10. Keamanan
 - Matikan pendaftaran di Supabase. Akun pemilik dibuat manual di dashboard.
