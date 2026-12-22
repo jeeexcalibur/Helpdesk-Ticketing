@@ -41,7 +41,7 @@ Cek: foto kamera jadi sekitar 300 KB tanpa data lokasi. Solusi lama ketemu lewat
 - [x] `vite-plugin-pwa`, manifest, tombol "Muat ulang" saat ada versi baru
 - [x] Penanda "Belum sinkron" dan "Gagal kirim"
 - [x] Font terbundel
-- [ ] **[PEMILIK]** Pasang ke layar utama HP, lalu coba alur "Cek" di bawah dengan mode pesawat
+- [x] **[PEMILIK]** Pasang ke layar utama HP, lalu coba alur "Cek" di bawah dengan mode pesawat
 
 Cek: mode pesawat, buat tiket dengan foto, tutup app, buka lagi, nyalakan sinyal. Terkirim sekali, tidak dobel.
 

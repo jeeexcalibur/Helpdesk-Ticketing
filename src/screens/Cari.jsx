@@ -54,10 +54,11 @@ export default function Cari() {
 
   // Disimpan di riwayat browser supaya tombol kembali di HP memulihkan pencarian yang sama.
   useEffect(() => {
-    const tunda = setTimeout(
-      () => pindah('/cari', { replace: true, state: { saringan } }),
-      JEDA_INGAT_MS,
-    )
+    const tunda = setTimeout(() => {
+      // Alamat berganti lebih dulu daripada layar ini dilepas, jadi kartu yang baru diketuk bisa batal terbuka.
+      if (window.location.pathname !== '/cari') return
+      pindah('/cari', { replace: true, state: { saringan } })
+    }, JEDA_INGAT_MS)
     return () => clearTimeout(tunda)
   }, [saringan, pindah])
 
