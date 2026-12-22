@@ -31,7 +31,7 @@ M PLUS Rounded 1c (500, 700, 900): sudutnya bulat seperti huruf di keycap. File 
 - Papan tombol 3D di header beranda. Satu tiket terbuka adalah satu tombol yang menonjol dengan nomor tiketnya, paling banyak 12 tombol. Jumlah lengkapnya ada di angka besar dan daftar.
 - Kartu dan tombol punya tepi bawah tebal, lalu turun saat ditekan. Pilihan yang aktif tetap turun, seperti tombol yang sedang ditekan.
 
-- Dua belas tombol papan berisi 12 huruf yang dibutuhkan untuk mengetik "Ticketin" dan "Nurumadesu". Susunannya mengikuti QWERTY supaya ketikannya melompat, tidak urut dari kiri atas. Nomor tiket menggantikan huruf di tombolnya.
+- Dua belas tombol papan berisi 12 huruf yang dibutuhkan untuk mengetik "Ticketin" dan "Nurumadesu". Susunannya mengikuti QWERTY supaya ketikannya melompat, tidak urut dari kiri atas. Tombol berisi tiket menampilkan nomornya besar di tengah dan hurufnya kecil di pojok, seperti keyboard asli.
 - Latar header dan login berupa petak tombol besar yang samar.
 - Kalau tidak ada tiket terbuka, header dan papan mengisi layar.
 - Login: papan yang sama di latar biru penuh, isian di kartu putih.

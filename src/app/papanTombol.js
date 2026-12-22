@@ -43,6 +43,7 @@ const WARNA_PAPAN = '#16238F'
 const WARNA_ANGKA = '#141A4A'
 const WARNA_ANGKA_TINGGI = '#B71C2F'
 const WARNA_HURUF = '#C6CEFF'
+const WARNA_HURUF_POJOK = '#4C5384'
 const WARNA_TOLAK = '#FF6A52'
 // Mengalikan warna tekstur: putih membiarkannya apa adanya.
 const HURUF_TERANG = new Color('#FFFFFF')
@@ -104,11 +105,14 @@ function buatTekstur(lukis) {
   return tekstur
 }
 
-const gambarAngka = ({ angka, tinggi }) =>
+const gambarAngka = ({ angka, tinggi }, tuts) =>
   buatTekstur((x) => {
     x.fillStyle = tinggi ? WARNA_ANGKA_TINGGI : WARNA_ANGKA
     x.font = `900 ${angka.length < 3 ? 150 : 360 / angka.length}px ${HURUF}`
-    x.fillText(angka, 128, 134)
+    x.fillText(angka, 140, 160)
+    x.fillStyle = WARNA_HURUF_POJOK
+    x.font = `900 100px ${HURUF}`
+    x.fillText(tuts, 44, 48)
   })
 
 const gambarHuruf = (tuts) =>
@@ -260,7 +264,7 @@ function buatPapan() {
     gerak = gerak.filter((g) => g.tanda !== batalWarna)
     const { material } = t.angka
     if (material.map !== t.huruf) material.map.dispose()
-    material.map = t.isi ? gambarAngka(t.isi) : t.huruf
+    material.map = t.isi ? gambarAngka(t.isi, TUTS[tombol.indexOf(t)]) : t.huruf
     material.color.copy(HURUF_TERANG)
     t.badan.material.color.set(t.isi ? WARNA_STATUS[t.isi.status] : WARNA_KOSONG)
   }
